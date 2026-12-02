@@ -12,7 +12,7 @@ export function NavbarItem({ className, children, ...props }: NavbarItemProps) {
       className={({ isActive, isPending }) =>
         cn(
           "flex justify-between",
-          isActive && "bg-base-300",
+          isActive && "bg-base-300 text-base-content shadow-none",
           isPending && "animate-pulse",
           className,
         )

@@ -2,7 +2,7 @@ import { CircleCheck } from "lucide-react";
 import type { ComponentProps } from "react";
 import { cn } from "~/lib/utils";
 
-type Color = "primary" | "accent" | "default";
+type Color = "primary" | "secondary" | "accent" | "default";
 
 type TimelineItemProps = {
   date: string;
@@ -25,11 +25,13 @@ export function TimelineItem({
     default: "text-base-content" as const,
     primary: "text-primary" as const,
     accent: "text-accent" as const,
+    secondary: "text-secondary" as const,
   } satisfies Record<Color, string>;
   const bgMap = {
     default: "bg-base-300" as const,
     primary: "bg-primary" as const,
     accent: "bg-accent" as const,
+    secondary: "bg-secondary" as const,
   } satisfies Record<Color, string>;
 
   return (

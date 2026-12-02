@@ -18,7 +18,10 @@ export function SkillCard({
   ...flippedProps
 }: SkillCardProps) {
   return (
-    <div className="card bg-base-100 break-normal shadow-sm" {...flippedProps}>
+    <div
+      className="card bg-base-100 break-normal shadow-sm hover:z-10"
+      {...flippedProps}
+    >
       <div className="card-body flex flex-row flex-wrap items-center gap-8">
         <div className="flex items-center justify-center rounded-md bg-white p-4 text-5xl">
           {Icon}
@@ -33,7 +36,7 @@ export function SkillCard({
                     // biome-ignore lint/suspicious/noArrayIndexKey: 個数を表現するためだけの配列なので問題ない
                     key={index}
                     className={cn(
-                      "tooltip tooltip-secondary h-4 w-2 rounded-full hover:scale-125",
+                      "tooltip h-4 w-2 rounded-full hover:scale-125",
                       proficiencyMap[proficiency].bgColor,
                     )}
                   >

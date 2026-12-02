@@ -5,14 +5,14 @@ export default function HistoryPage() {
     <div>
       <h1 className="mb-4 text-3xl font-extrabold">History</h1>
       <ul className="timeline timeline-vertical">
-        <TimelineItem date="2004-09-28" start>
+        <TimelineItem date="2004-09-28" start nextColor="secondary">
           <p className="font-bold">生誕</p>
         </TimelineItem>
-        <TimelineItem date="2015?">
+        <TimelineItem date="2015?" prevColor="secondary" nextColor="secondary">
           <p className="font-bold">Java 言語に入門</p>
           <p>初めてプログラミングを経験。動画を見ながら学習した。</p>
         </TimelineItem>
-        <TimelineItem date="2017-04" nextColor="accent">
+        <TimelineItem date="2017-04" prevColor="secondary" nextColor="accent">
           <p className="font-bold">創価中学校 入学 50 期生</p>
         </TimelineItem>
         <TimelineItem date="2019-08" prevColor="accent" nextColor="accent">

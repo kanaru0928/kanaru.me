@@ -175,22 +175,9 @@ export const skills = [
       "デスクトップアプリ開発や MMM のプラグイン開発で使用しています。",
   },
   {
-    name: ".NET",
-    tags: ["フレームワーク", "デスクトップ"],
-    proficiency: "proficient",
-    Icon: (
-      <img
-        src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/dot-net/dot-net-original.svg"
-        alt=".NET"
-        className="h-12"
-      />
-    ),
-    description: "デスクトップアプリ開発で使用しています。",
-  },
-  {
     name: "Unity",
     tags: ["フレームワーク", "デスクトップ"],
-    proficiency: "beginner",
+    proficiency: "intermediate",
     Icon: (
       <img
         src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/unity/unity-original.svg"
@@ -203,9 +190,9 @@ export const skills = [
   {
     name: "Go",
     tags: ["言語"],
-    proficiency: "proficient",
+    proficiency: "advanced",
     Icon: <i className="devicon-go-original-wordmark colored"></i>,
-    description: "インターンで使用しました。",
+    description: "インターンや個人サイトで使用しています。",
   },
   {
     name: "SQL",
@@ -272,7 +259,7 @@ export const skills = [
     proficiency: "advanced",
     Icon: (
       <img
-        src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/amazonwebservices/amazonwebservices-original-wordmark.svg"
+        src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/amazonwebservices/amazonwebservices-original.svg"
         alt="AWS"
         className="h-12"
       />
@@ -299,7 +286,7 @@ export const skills = [
     proficiency: "advanced",
     Icon: (
       <img
-        src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/amazonwebservices/amazonwebservices-original-wordmark.svg"
+        src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/amazonwebservices/amazonwebservices-original.svg"
         alt="AWS CDK"
         className="h-12"
       />
@@ -321,7 +308,7 @@ export const skills = [
     description: "CI/CD パイプラインの自動化に使用しています。",
   },
   {
-    name: "CloudFlare",
+    name: "Cloudflare",
     tags: ["クラウド"],
     proficiency: "proficient",
     Icon: (
@@ -399,9 +386,16 @@ export const skills = [
   {
     name: "Claude Code",
     tags: ["ツール", "AI"],
-    proficiency: "proficient",
+    proficiency: "advanced",
     Icon: <img src={claudeLogo} alt="Claude" className="h-12 w-12" />,
-    description: "コード生成や Vive Coding に使用しています。",
+    description: "コード生成に使用しています。",
+  },
+  {
+    name: "Codex",
+    tags: ["ツール", "AI"],
+    proficiency: "proficient",
+    Icon: <i className="devicon-codex-plain colored" />,
+    description: "コード生成や壁打ちに使用しています。",
   },
 ] satisfies Skill[];
 

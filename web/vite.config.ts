@@ -5,12 +5,26 @@ import tailwindcss from "@tailwindcss/vite";
 import remarkFrontmatter from "remark-frontmatter";
 import remarkGfm from "remark-gfm";
 import { defineConfig } from "vite";
-import tsconfigPaths from "vite-tsconfig-paths";
-import { remarkLinkCard } from "./app/features/mdx/plugins/remark-link-card";
+import { remarkLinkCard } from "./app/features/mdx/plugins/remark-link-card.ts";
 
-export default defineConfig(({ isSsrBuild }) => ({
-  build: {
-    rollupOptions: isSsrBuild ? { input: "./server/app.ts" } : undefined,
+export default defineConfig(({ command }) => ({
+  environments: {
+    ssr: {
+      build: {
+        rolldownOptions: { input: "./server/app.ts" },
+      },
+      resolve:
+        command === "build"
+          ? {
+              noExternal: true,
+              external: [
+                "compression",
+                "express",
+                "httpmorgan",
+              ]
+            }
+          : undefined,
+    },
   },
   plugins: [
     mdx({
@@ -20,16 +34,8 @@ export default defineConfig(({ isSsrBuild }) => ({
     }),
     tailwindcss(),
     reactRouter(),
-    tsconfigPaths(),
   ],
-  ssr: isSsrBuild
-    ? {
-        noExternal: true,
-        external: [
-          "compression",
-          "express",
-          "httpmorgan",
-        ]
-      }
-    : undefined,
+  resolve: {
+    tsconfigPaths: true,
+  },
 }));

@@ -9,31 +9,31 @@ type ProficiencyContent = {
 export const proficiencyMap = {
   beginner: {
     level: 1,
-    description: "触れたことがある",
+    description: "基礎的な知識がある",
     bgColor: "bg-error",
   } as const,
-  // 小規模なプロジェクトで使用したことがある
+  // 小規模な開発での使用経験がある
   intermediate: {
     level: 2,
-    description: "小規模なプロジェクトで使用したことがある",
-    bgColor: "bg-accent",
+    description: "小規模な開発での使用経験がある",
+    bgColor: "bg-secondary",
   } as const,
-  // ドキュメントを見ながらある程度使いこなせる
+  // ドキュメントを参照しながら実務で活用できる
   proficient: {
     level: 3,
-    description: "ドキュメントを見ながらある程度使いこなせる",
+    description: "ドキュメントを参照しながら実務で活用できる",
     bgColor: "bg-warning",
   } as const,
-  // ドキュメントを見なくても使いこなせる
+  // 実務で自在に使いこなせる
   advanced: {
     level: 4,
-    description: "ドキュメントを見なくても使いこなせる",
-    bgColor: "bg-success",
+    description: "実務で自在に使いこなせる",
+    bgColor: "bg-accent",
   } as const,
-  // 専門家レベルで使いこなせる
+  // 2年以上継続して使用し、技術選定・設計を主導した経験がある
   expert: {
     level: 5,
-    description: "専門家レベルで使いこなせる",
+    description: "継続して使用し、技術選定・設計を主導した経験がある",
     bgColor: "bg-primary",
   } as const,
 } satisfies Record<string, ProficiencyContent>;
