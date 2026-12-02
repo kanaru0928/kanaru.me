@@ -40,7 +40,7 @@ export function WorkCard({
             {techs.map((tech) => (
               <Link
                 key={tech}
-                className="btn btn-xs btn-outline btn-secondary text-base-content rounded-sm"
+                className="btn btn-xs btn-outline btn-accent text-base-content rounded-sm"
                 role="button"
                 to={`/portfolio/skills?keywords=${encodeURIComponent(tech)}`}
               >

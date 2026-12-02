@@ -26,7 +26,7 @@ export function HeroSection({ gitHubContributionData }: HeroSectionProps) {
             <div className="flex justify-center gap-4 lg:justify-start">
               <a
                 href="https://github.com/kanaru0928"
-                className="btn btn-secondary"
+                className="btn btn-neutral"
                 target="_blank"
                 rel="noopener noreferrer"
               >
