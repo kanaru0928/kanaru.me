@@ -61,7 +61,7 @@ export default function AboutPage({ loaderData }: Route.ComponentProps) {
                       ` ${elapsedTime.hours}時間 ${elapsedTime.minutes}分 ${elapsedTime.seconds}秒`}
                   </p>
                   <progress
-                    className="progress w-full text-secondary"
+                    className="progress text-secondary w-full"
                     value={progress * 100}
                     max={100}
                   />
