@@ -1,6 +1,6 @@
 import { ChevronsRight } from "lucide-react";
 import { Link } from "react-router";
-import iconImage from "~/features/top-page/images/icon@512.webp";
+import iconImage from "~/features/top-page/images/icon.webp";
 import type { GitHubContributionData } from "../loaders/github";
 import { GitHubContributionGraph } from "./GitHubContributionGraph";
 import { GitHubIcon } from "./GitHubIcon";

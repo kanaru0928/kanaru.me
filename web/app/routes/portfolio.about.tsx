@@ -3,7 +3,7 @@ import { Cake, Mail } from "lucide-react";
 import { SectionCard } from "~/features/portfolio/components/SectionCard";
 import { GitHubIcon } from "~/features/top-page/components/GitHubIcon";
 import { TwitterIcon } from "~/features/top-page/components/TwitterIcon";
-import iconImage from "~/features/top-page/images/icon@512.webp";
+import iconImage from "~/features/top-page/images/icon.webp";
 import { getElapsedTime, TIME_ZONE, useBirthday } from "~/hooks/useBirthday";
 import type { Route } from "./+types/portfolio.about";
 

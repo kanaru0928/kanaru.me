@@ -18,7 +18,7 @@ const HEIGHT = 630;
 // アイキャッチ画像のサンプルとしてサイトのアイコンを使う
 const SAMPLE_IMAGE_PATH = fileURLToPath(
 	new URL(
-		"../../web/app/features/top-page/images/icon@512.webp",
+		"../../web/app/features/top-page/images/icon.webp",
 		import.meta.url,
 	),
 );
