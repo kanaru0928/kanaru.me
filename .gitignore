@@ -266,7 +266,7 @@ infrastructure/environments/*/*
 !infrastructure/environments/**/.terraform.lock.hcl
 
 # 機密情報を含まないため、web の .env はコミットする
-!web/.env
+!apps/web/.env
 
 # Lambda Layer deployment
-web/layer/nodejs/node_modules/
+apps/web/layer/nodejs/node_modules/

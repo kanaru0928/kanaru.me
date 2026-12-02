@@ -48,7 +48,7 @@ jobs:
         run: pnpm semantic-release
 
       - name: Build web app
-        run: cd web && pnpm build
+        run: cd apps/web && pnpm build
         env:
           VITE_BASE_URL: ${{ inputs.environment-name == 'prod' && format('https://{0}', vars.DOMAIN_NAME) || 'https://dev.kanaru.me' }}
         
@@ -56,7 +56,7 @@ jobs:
         run: pnpm web:deploy
 
       - name: Compress Lambda Code
-        run: cd web/deploy && zip -r9y ../deploy.zip .
+        run: cd apps/web/deploy && zip -r9y ../deploy.zip .
 
       - name: Setup Go
         uses: actions/setup-go@v6
@@ -88,4 +88,4 @@ jobs:
           BUILD_HASH: ${{ github.sha }}
 
       - name: Deploy Client Resources
-        run: cd web/build/client && aws s3 sync --delete . s3://${{ vars.AWS_ACCOUNT_ID }}-kanaru-me-v2-web-assets-${{ inputs.environment-name }}/
+        run: cd apps/web/build/client && aws s3 sync --delete . s3://${{ vars.AWS_ACCOUNT_ID }}-kanaru-me-v2-web-assets-${{ inputs.environment-name }}/

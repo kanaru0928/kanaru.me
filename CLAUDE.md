@@ -8,29 +8,29 @@ React Router v7 (旧Remix) をベースとした個人ポートフォリオサ�
 
 ### モノレポ構成
 
-- `web/` - フロントエンドアプリケーション (React Router v7)
+- `apps/web/` - フロントエンドアプリケーション (React Router v7)
 - `infrastructure/` - インフラストラクチャ (AWS CDK)
 - `functions/` - サーバーレス関数
 
 ## 開発コマンド
 
-### Webアプリケーション (web/)
+### Webアプリケーション (apps/web/)
 
 ```bash
 # 開発サーバー起動
-cd web && pnpm dev
+cd apps/web && pnpm dev
 
 # 型チェック
-cd web && pnpm typecheck
+cd apps/web && pnpm typecheck
 
 # ビルド
-cd web && pnpm build
+cd apps/web && pnpm build
 
 # プロダクション起動
-cd web && pnpm start
+cd apps/web && pnpm start
 
 # Lintとフォーマット (Biome)
-cd web && pnpm biome check --write
+cd apps/web && pnpm biome check --write
 ```
 
 ### リポジトリルート
@@ -48,7 +48,7 @@ pnpm prepare
 ### プロジェクト構造
 
 ```
-web/
+apps/web/
 ├── app/
 │   ├── routes/           # ページルート（ファイルベースルーティング）
 │   ├── features/         # 機能別モジュール
