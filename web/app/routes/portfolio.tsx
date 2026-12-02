@@ -8,8 +8,7 @@ export function meta() {
   ];
 }
 
-export function loader({ request }: Route.LoaderArgs) {
-  const url = new URL(request.url);
+export function loader({ url }: Route.LoaderArgs) {
   if (url.pathname === "/portfolio" || url.pathname === "/portfolio/") {
     return redirect("/portfolio/about");
   }

@@ -119,7 +119,7 @@ export default function SkillsPage() {
               type="radio"
               className="btn btn-sm filter-reset"
               name="tag"
-              aria-label="All"
+              aria-label="×"
               value="none"
               defaultChecked={tag === null}
               onChange={handleTagChange}
