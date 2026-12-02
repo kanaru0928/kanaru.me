@@ -5,8 +5,7 @@ import tailwindcss from "@tailwindcss/vite";
 import remarkFrontmatter from "remark-frontmatter";
 import remarkGfm from "remark-gfm";
 import { defineConfig } from "vite";
-import tsconfigPaths from "vite-tsconfig-paths";
-import { remarkLinkCard } from "./app/features/mdx/plugins/remark-link-card";
+import { remarkLinkCard } from "./app/features/mdx/plugins/remark-link-card.ts";
 
 export default defineConfig(({ isSsrBuild }) => ({
   build: {
@@ -20,8 +19,10 @@ export default defineConfig(({ isSsrBuild }) => ({
     }),
     tailwindcss(),
     reactRouter(),
-    tsconfigPaths(),
   ],
+  resolve: {
+    tsconfigPaths: true,
+  },
   ssr: isSsrBuild
     ? {
         noExternal: true,

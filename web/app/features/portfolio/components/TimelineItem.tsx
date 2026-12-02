@@ -2,7 +2,7 @@ import { CircleCheck } from "lucide-react";
 import type { ComponentProps } from "react";
 import { cn } from "~/lib/utils";
 
-type Color = "primary" | "accent" | "default";
+type Color = "primary" | "secondary" | "accent" | "default";
 
 type TimelineItemProps = {
   date: string;
