@@ -1,0 +1,1574 @@
+{
+	"id": "upsert",
+	"description": "作成と更新、作成日時・PV の保持、本文とメタデータの保存形、タグアイテムの追加・削除",
+	"steps": [
+		{
+			"name": "存在しない記事は作成して 201",
+			"operation": "upsert",
+			"authenticated": true,
+			"request": {
+				"slug": "article",
+				"body": {
+					"title": "最初のタイトル",
+					"contentBody": "# 最初の本文\n\n日本語を含む Markdown\n",
+					"source": "www.kanaru.me",
+					"status": "published",
+					"tags": [
+						"keep",
+						"remove"
+					],
+					"thumbnailUrl": "/thumbnails/first.webp"
+				}
+			},
+			"response": {
+				"status": 201,
+				"body": {
+					"createdAt": "<time:1>",
+					"pv": 0,
+					"slug": "article",
+					"source": "www.kanaru.me",
+					"status": "published",
+					"tags": [
+						"keep",
+						"remove"
+					],
+					"thumbnailUrl": "/thumbnails/first.webp",
+					"title": "最初のタイトル",
+					"updatedAt": "<time:1>"
+				},
+				"cacheControl": "private, no-store"
+			},
+			"state": {
+				"dynamodb": [
+					{
+						"content_key": {
+							"S": "articles/article/e99590a2a288dde170a38e1244883fd9.md"
+						},
+						"created_at": {
+							"S": "<time:1>"
+						},
+						"filter_tag": {
+							"S": "#ALL"
+						},
+						"item_type": {
+							"S": "ARTICLE"
+						},
+						"pv": {
+							"N": "0"
+						},
+						"slug": {
+							"S": "article"
+						},
+						"source": {
+							"S": "www.kanaru.me"
+						},
+						"status": {
+							"S": "published"
+						},
+						"tags": {
+							"SS": [
+								"keep",
+								"remove"
+							]
+						},
+						"thumbnail_url": {
+							"S": "/thumbnails/first.webp"
+						},
+						"title": {
+							"S": "最初のタイトル"
+						},
+						"updated_at": {
+							"S": "<time:1>"
+						}
+					},
+					{
+						"content_key": {
+							"S": "articles/article/e99590a2a288dde170a38e1244883fd9.md"
+						},
+						"created_at": {
+							"S": "<time:1>"
+						},
+						"filter_tag": {
+							"S": "keep"
+						},
+						"item_type": {
+							"S": "TAG#keep"
+						},
+						"slug": {
+							"S": "article"
+						},
+						"source": {
+							"S": "www.kanaru.me"
+						},
+						"status": {
+							"S": "published"
+						},
+						"tags": {
+							"SS": [
+								"keep",
+								"remove"
+							]
+						},
+						"title": {
+							"S": "最初のタイトル"
+						},
+						"updated_at": {
+							"S": "<time:1>"
+						}
+					},
+					{
+						"content_key": {
+							"S": "articles/article/e99590a2a288dde170a38e1244883fd9.md"
+						},
+						"created_at": {
+							"S": "<time:1>"
+						},
+						"filter_tag": {
+							"S": "remove"
+						},
+						"item_type": {
+							"S": "TAG#remove"
+						},
+						"slug": {
+							"S": "article"
+						},
+						"source": {
+							"S": "www.kanaru.me"
+						},
+						"status": {
+							"S": "published"
+						},
+						"tags": {
+							"SS": [
+								"keep",
+								"remove"
+							]
+						},
+						"title": {
+							"S": "最初のタイトル"
+						},
+						"updated_at": {
+							"S": "<time:1>"
+						}
+					}
+				],
+				"s3": {
+					"content": [
+						{
+							"key": "contents/articles/article/e99590a2a288dde170a38e1244883fd9.md",
+							"size": 47,
+							"sha256": "b2caffbd7c9bd844deb52d638c4e4dcfc86d8d0bd2c12e199ba01b607f75a014",
+							"contentType": "text/markdown; charset=utf-8",
+							"cacheControl": "public, max-age=0, s-maxage=3600",
+							"metadata": {},
+							"text": "# 最初の本文\n\n日本語を含む Markdown\n"
+						}
+					],
+					"thumbnail": []
+				}
+			}
+		},
+		{
+			"name": "作成した記事を取得する",
+			"operation": "read",
+			"authenticated": true,
+			"request": {
+				"slug": "article"
+			},
+			"response": {
+				"status": 200,
+				"body": {
+					"content": "# 最初の本文\n\n日本語を含む Markdown\n",
+					"createdAt": "<time:1>",
+					"pv": 0,
+					"slug": "article",
+					"source": "www.kanaru.me",
+					"status": "published",
+					"tags": [
+						"keep",
+						"remove"
+					],
+					"thumbnailUrl": "/thumbnails/first.webp",
+					"title": "最初のタイトル",
+					"updatedAt": "<time:1>"
+				},
+				"cacheControl": "private, no-store"
+			},
+			"state": "unchanged"
+		},
+		{
+			"name": "PV を 7 にする",
+			"operation": "setPv",
+			"authenticated": null,
+			"request": {
+				"slug": "article",
+				"pv": 7
+			},
+			"response": null,
+			"state": {
+				"dynamodb": [
+					{
+						"content_key": {
+							"S": "articles/article/e99590a2a288dde170a38e1244883fd9.md"
+						},
+						"created_at": {
+							"S": "<time:1>"
+						},
+						"filter_tag": {
+							"S": "#ALL"
+						},
+						"item_type": {
+							"S": "ARTICLE"
+						},
+						"pv": {
+							"N": "7"
+						},
+						"slug": {
+							"S": "article"
+						},
+						"source": {
+							"S": "www.kanaru.me"
+						},
+						"status": {
+							"S": "published"
+						},
+						"tags": {
+							"SS": [
+								"keep",
+								"remove"
+							]
+						},
+						"thumbnail_url": {
+							"S": "/thumbnails/first.webp"
+						},
+						"title": {
+							"S": "最初のタイトル"
+						},
+						"updated_at": {
+							"S": "<time:1>"
+						}
+					},
+					{
+						"content_key": {
+							"S": "articles/article/e99590a2a288dde170a38e1244883fd9.md"
+						},
+						"created_at": {
+							"S": "<time:1>"
+						},
+						"filter_tag": {
+							"S": "keep"
+						},
+						"item_type": {
+							"S": "TAG#keep"
+						},
+						"slug": {
+							"S": "article"
+						},
+						"source": {
+							"S": "www.kanaru.me"
+						},
+						"status": {
+							"S": "published"
+						},
+						"tags": {
+							"SS": [
+								"keep",
+								"remove"
+							]
+						},
+						"title": {
+							"S": "最初のタイトル"
+						},
+						"updated_at": {
+							"S": "<time:1>"
+						}
+					},
+					{
+						"content_key": {
+							"S": "articles/article/e99590a2a288dde170a38e1244883fd9.md"
+						},
+						"created_at": {
+							"S": "<time:1>"
+						},
+						"filter_tag": {
+							"S": "remove"
+						},
+						"item_type": {
+							"S": "TAG#remove"
+						},
+						"slug": {
+							"S": "article"
+						},
+						"source": {
+							"S": "www.kanaru.me"
+						},
+						"status": {
+							"S": "published"
+						},
+						"tags": {
+							"SS": [
+								"keep",
+								"remove"
+							]
+						},
+						"title": {
+							"S": "最初のタイトル"
+						},
+						"updated_at": {
+							"S": "<time:1>"
+						}
+					}
+				],
+				"s3": {
+					"content": [
+						{
+							"key": "contents/articles/article/e99590a2a288dde170a38e1244883fd9.md",
+							"size": 47,
+							"sha256": "b2caffbd7c9bd844deb52d638c4e4dcfc86d8d0bd2c12e199ba01b607f75a014",
+							"contentType": "text/markdown; charset=utf-8",
+							"cacheControl": "public, max-age=0, s-maxage=3600",
+							"metadata": {},
+							"text": "# 最初の本文\n\n日本語を含む Markdown\n"
+						}
+					],
+					"thumbnail": []
+				}
+			}
+		},
+		{
+			"name": "存在する記事は全体を更新して 200（作成日時と PV は保持する）",
+			"operation": "upsert",
+			"authenticated": true,
+			"request": {
+				"slug": "article",
+				"body": {
+					"title": "更新後のタイトル",
+					"contentBody": "# 更新後の本文\n",
+					"source": "zenn.dev",
+					"status": "unpublished",
+					"tags": [
+						"keep",
+						"add"
+					],
+					"thumbnailUrl": "/thumbnails/second.webp"
+				}
+			},
+			"response": {
+				"status": 200,
+				"body": {
+					"createdAt": "<time:1>",
+					"pv": 7,
+					"slug": "article",
+					"source": "zenn.dev",
+					"status": "unpublished",
+					"tags": [
+						"add",
+						"keep"
+					],
+					"thumbnailUrl": "/thumbnails/second.webp",
+					"title": "更新後のタイトル",
+					"updatedAt": "<time:2>"
+				},
+				"cacheControl": "private, no-store"
+			},
+			"state": {
+				"dynamodb": [
+					{
+						"content_key": {
+							"S": "articles/article/728be5ed2ffc68cb4488ba5b3ccf66e8.md"
+						},
+						"created_at": {
+							"S": "<time:1>"
+						},
+						"filter_tag": {
+							"S": "#ALL"
+						},
+						"item_type": {
+							"S": "ARTICLE"
+						},
+						"pv": {
+							"N": "7"
+						},
+						"slug": {
+							"S": "article"
+						},
+						"source": {
+							"S": "zenn.dev"
+						},
+						"status": {
+							"S": "unpublished"
+						},
+						"tags": {
+							"SS": [
+								"add",
+								"keep"
+							]
+						},
+						"thumbnail_url": {
+							"S": "/thumbnails/second.webp"
+						},
+						"title": {
+							"S": "更新後のタイトル"
+						},
+						"updated_at": {
+							"S": "<time:2>"
+						}
+					},
+					{
+						"content_key": {
+							"S": "articles/article/728be5ed2ffc68cb4488ba5b3ccf66e8.md"
+						},
+						"created_at": {
+							"S": "<time:2>"
+						},
+						"filter_tag": {
+							"S": "add"
+						},
+						"item_type": {
+							"S": "TAG#add"
+						},
+						"slug": {
+							"S": "article"
+						},
+						"source": {
+							"S": "zenn.dev"
+						},
+						"status": {
+							"S": "unpublished"
+						},
+						"tags": {
+							"SS": [
+								"add",
+								"keep"
+							]
+						},
+						"title": {
+							"S": "更新後のタイトル"
+						},
+						"updated_at": {
+							"S": "<time:2>"
+						}
+					},
+					{
+						"content_key": {
+							"S": "articles/article/728be5ed2ffc68cb4488ba5b3ccf66e8.md"
+						},
+						"created_at": {
+							"S": "<time:1>"
+						},
+						"filter_tag": {
+							"S": "keep"
+						},
+						"item_type": {
+							"S": "TAG#keep"
+						},
+						"slug": {
+							"S": "article"
+						},
+						"source": {
+							"S": "zenn.dev"
+						},
+						"status": {
+							"S": "unpublished"
+						},
+						"tags": {
+							"SS": [
+								"add",
+								"keep"
+							]
+						},
+						"title": {
+							"S": "更新後のタイトル"
+						},
+						"updated_at": {
+							"S": "<time:2>"
+						}
+					}
+				],
+				"s3": {
+					"content": [
+						{
+							"key": "contents/articles/article/728be5ed2ffc68cb4488ba5b3ccf66e8.md",
+							"size": 21,
+							"sha256": "51716349e218af67b1739db339fe0cdbc6c73a1837850693049d836e1a252db0",
+							"contentType": "text/markdown; charset=utf-8",
+							"cacheControl": "public, max-age=0, s-maxage=3600",
+							"metadata": {},
+							"text": "# 更新後の本文\n"
+						},
+						{
+							"key": "contents/articles/article/e99590a2a288dde170a38e1244883fd9.md",
+							"size": 47,
+							"sha256": "b2caffbd7c9bd844deb52d638c4e4dcfc86d8d0bd2c12e199ba01b607f75a014",
+							"contentType": "text/markdown; charset=utf-8",
+							"cacheControl": "public, max-age=0, s-maxage=3600",
+							"metadata": {},
+							"text": "# 最初の本文\n\n日本語を含む Markdown\n"
+						}
+					],
+					"thumbnail": []
+				}
+			}
+		},
+		{
+			"name": "更新後の記事を取得する",
+			"operation": "read",
+			"authenticated": true,
+			"request": {
+				"slug": "article"
+			},
+			"response": {
+				"status": 200,
+				"body": {
+					"content": "# 更新後の本文\n",
+					"createdAt": "<time:1>",
+					"pv": 7,
+					"slug": "article",
+					"source": "zenn.dev",
+					"status": "unpublished",
+					"tags": [
+						"add",
+						"keep"
+					],
+					"thumbnailUrl": "/thumbnails/second.webp",
+					"title": "更新後のタイトル",
+					"updatedAt": "<time:2>"
+				},
+				"cacheControl": "private, no-store"
+			},
+			"state": "unchanged"
+		},
+		{
+			"name": "追加したタグのアイテムは作成日時を新しく持つ",
+			"operation": "list",
+			"authenticated": true,
+			"request": {
+				"query": {
+					"status": "unpublished",
+					"tag": "add"
+				}
+			},
+			"response": {
+				"status": 200,
+				"body": [
+					{
+						"createdAt": "<time:2>",
+						"pv": 7,
+						"slug": "article",
+						"source": "zenn.dev",
+						"status": "unpublished",
+						"tags": [
+							"add",
+							"keep"
+						],
+						"thumbnailUrl": "/thumbnails/second.webp",
+						"title": "更新後のタイトル",
+						"updatedAt": "<time:2>"
+					}
+				],
+				"cacheControl": "private, no-store"
+			},
+			"state": "unchanged"
+		},
+		{
+			"name": "残したタグのアイテムは作成日時を保持する",
+			"operation": "list",
+			"authenticated": true,
+			"request": {
+				"query": {
+					"status": "unpublished",
+					"tag": "keep"
+				}
+			},
+			"response": {
+				"status": 200,
+				"body": [
+					{
+						"createdAt": "<time:1>",
+						"pv": 7,
+						"slug": "article",
+						"source": "zenn.dev",
+						"status": "unpublished",
+						"tags": [
+							"add",
+							"keep"
+						],
+						"thumbnailUrl": "/thumbnails/second.webp",
+						"title": "更新後のタイトル",
+						"updatedAt": "<time:2>"
+					}
+				],
+				"cacheControl": "private, no-store"
+			},
+			"state": "unchanged"
+		},
+		{
+			"name": "削除したタグでは見つからない",
+			"operation": "list",
+			"authenticated": true,
+			"request": {
+				"query": {
+					"status": "unpublished",
+					"tag": "remove"
+				}
+			},
+			"response": {
+				"status": 200,
+				"body": [],
+				"cacheControl": "private, no-store"
+			},
+			"state": "unchanged"
+		},
+		{
+			"name": "非公開にした記事は公開一覧に出ない",
+			"operation": "list",
+			"authenticated": false,
+			"request": {
+				"query": {}
+			},
+			"response": {
+				"status": 200,
+				"body": [],
+				"cacheControl": "public, max-age=0, s-maxage=30, stale-while-revalidate=60"
+			},
+			"state": "unchanged"
+		},
+		{
+			"name": "同じ本文で更新すると本文のオブジェクトは増えない",
+			"operation": "upsert",
+			"authenticated": true,
+			"request": {
+				"slug": "article",
+				"body": {
+					"title": "更新後のタイトル",
+					"contentBody": "# 更新後の本文\n",
+					"source": "zenn.dev",
+					"status": "published",
+					"tags": [
+						"keep",
+						"add"
+					],
+					"thumbnailUrl": "/thumbnails/second.webp"
+				}
+			},
+			"response": {
+				"status": 200,
+				"body": {
+					"createdAt": "<time:1>",
+					"pv": 7,
+					"slug": "article",
+					"source": "zenn.dev",
+					"status": "published",
+					"tags": [
+						"add",
+						"keep"
+					],
+					"thumbnailUrl": "/thumbnails/second.webp",
+					"title": "更新後のタイトル",
+					"updatedAt": "<time:3>"
+				},
+				"cacheControl": "private, no-store"
+			},
+			"state": {
+				"dynamodb": [
+					{
+						"content_key": {
+							"S": "articles/article/728be5ed2ffc68cb4488ba5b3ccf66e8.md"
+						},
+						"created_at": {
+							"S": "<time:1>"
+						},
+						"filter_tag": {
+							"S": "#ALL"
+						},
+						"item_type": {
+							"S": "ARTICLE"
+						},
+						"pv": {
+							"N": "7"
+						},
+						"slug": {
+							"S": "article"
+						},
+						"source": {
+							"S": "zenn.dev"
+						},
+						"status": {
+							"S": "published"
+						},
+						"tags": {
+							"SS": [
+								"add",
+								"keep"
+							]
+						},
+						"thumbnail_url": {
+							"S": "/thumbnails/second.webp"
+						},
+						"title": {
+							"S": "更新後のタイトル"
+						},
+						"updated_at": {
+							"S": "<time:3>"
+						}
+					},
+					{
+						"content_key": {
+							"S": "articles/article/728be5ed2ffc68cb4488ba5b3ccf66e8.md"
+						},
+						"created_at": {
+							"S": "<time:2>"
+						},
+						"filter_tag": {
+							"S": "add"
+						},
+						"item_type": {
+							"S": "TAG#add"
+						},
+						"slug": {
+							"S": "article"
+						},
+						"source": {
+							"S": "zenn.dev"
+						},
+						"status": {
+							"S": "published"
+						},
+						"tags": {
+							"SS": [
+								"add",
+								"keep"
+							]
+						},
+						"title": {
+							"S": "更新後のタイトル"
+						},
+						"updated_at": {
+							"S": "<time:3>"
+						}
+					},
+					{
+						"content_key": {
+							"S": "articles/article/728be5ed2ffc68cb4488ba5b3ccf66e8.md"
+						},
+						"created_at": {
+							"S": "<time:1>"
+						},
+						"filter_tag": {
+							"S": "keep"
+						},
+						"item_type": {
+							"S": "TAG#keep"
+						},
+						"slug": {
+							"S": "article"
+						},
+						"source": {
+							"S": "zenn.dev"
+						},
+						"status": {
+							"S": "published"
+						},
+						"tags": {
+							"SS": [
+								"add",
+								"keep"
+							]
+						},
+						"title": {
+							"S": "更新後のタイトル"
+						},
+						"updated_at": {
+							"S": "<time:3>"
+						}
+					}
+				],
+				"s3": {
+					"content": [
+						{
+							"key": "contents/articles/article/728be5ed2ffc68cb4488ba5b3ccf66e8.md",
+							"size": 21,
+							"sha256": "51716349e218af67b1739db339fe0cdbc6c73a1837850693049d836e1a252db0",
+							"contentType": "text/markdown; charset=utf-8",
+							"cacheControl": "public, max-age=0, s-maxage=3600",
+							"metadata": {},
+							"text": "# 更新後の本文\n"
+						},
+						{
+							"key": "contents/articles/article/e99590a2a288dde170a38e1244883fd9.md",
+							"size": 47,
+							"sha256": "b2caffbd7c9bd844deb52d638c4e4dcfc86d8d0bd2c12e199ba01b607f75a014",
+							"contentType": "text/markdown; charset=utf-8",
+							"cacheControl": "public, max-age=0, s-maxage=3600",
+							"metadata": {},
+							"text": "# 最初の本文\n\n日本語を含む Markdown\n"
+						}
+					],
+					"thumbnail": []
+				}
+			}
+		},
+		{
+			"name": "以前の本文に戻すと既存のオブジェクトを参照する",
+			"operation": "upsert",
+			"authenticated": true,
+			"request": {
+				"slug": "article",
+				"body": {
+					"title": "更新後のタイトル",
+					"contentBody": "# 最初の本文\n\n日本語を含む Markdown\n",
+					"source": "zenn.dev",
+					"status": "published",
+					"tags": [
+						"keep",
+						"add"
+					],
+					"thumbnailUrl": "/thumbnails/second.webp"
+				}
+			},
+			"response": {
+				"status": 200,
+				"body": {
+					"createdAt": "<time:1>",
+					"pv": 7,
+					"slug": "article",
+					"source": "zenn.dev",
+					"status": "published",
+					"tags": [
+						"add",
+						"keep"
+					],
+					"thumbnailUrl": "/thumbnails/second.webp",
+					"title": "更新後のタイトル",
+					"updatedAt": "<time:4>"
+				},
+				"cacheControl": "private, no-store"
+			},
+			"state": {
+				"dynamodb": [
+					{
+						"content_key": {
+							"S": "articles/article/e99590a2a288dde170a38e1244883fd9.md"
+						},
+						"created_at": {
+							"S": "<time:1>"
+						},
+						"filter_tag": {
+							"S": "#ALL"
+						},
+						"item_type": {
+							"S": "ARTICLE"
+						},
+						"pv": {
+							"N": "7"
+						},
+						"slug": {
+							"S": "article"
+						},
+						"source": {
+							"S": "zenn.dev"
+						},
+						"status": {
+							"S": "published"
+						},
+						"tags": {
+							"SS": [
+								"add",
+								"keep"
+							]
+						},
+						"thumbnail_url": {
+							"S": "/thumbnails/second.webp"
+						},
+						"title": {
+							"S": "更新後のタイトル"
+						},
+						"updated_at": {
+							"S": "<time:4>"
+						}
+					},
+					{
+						"content_key": {
+							"S": "articles/article/e99590a2a288dde170a38e1244883fd9.md"
+						},
+						"created_at": {
+							"S": "<time:2>"
+						},
+						"filter_tag": {
+							"S": "add"
+						},
+						"item_type": {
+							"S": "TAG#add"
+						},
+						"slug": {
+							"S": "article"
+						},
+						"source": {
+							"S": "zenn.dev"
+						},
+						"status": {
+							"S": "published"
+						},
+						"tags": {
+							"SS": [
+								"add",
+								"keep"
+							]
+						},
+						"title": {
+							"S": "更新後のタイトル"
+						},
+						"updated_at": {
+							"S": "<time:4>"
+						}
+					},
+					{
+						"content_key": {
+							"S": "articles/article/e99590a2a288dde170a38e1244883fd9.md"
+						},
+						"created_at": {
+							"S": "<time:1>"
+						},
+						"filter_tag": {
+							"S": "keep"
+						},
+						"item_type": {
+							"S": "TAG#keep"
+						},
+						"slug": {
+							"S": "article"
+						},
+						"source": {
+							"S": "zenn.dev"
+						},
+						"status": {
+							"S": "published"
+						},
+						"tags": {
+							"SS": [
+								"add",
+								"keep"
+							]
+						},
+						"title": {
+							"S": "更新後のタイトル"
+						},
+						"updated_at": {
+							"S": "<time:4>"
+						}
+					}
+				],
+				"s3": {
+					"content": [
+						{
+							"key": "contents/articles/article/728be5ed2ffc68cb4488ba5b3ccf66e8.md",
+							"size": 21,
+							"sha256": "51716349e218af67b1739db339fe0cdbc6c73a1837850693049d836e1a252db0",
+							"contentType": "text/markdown; charset=utf-8",
+							"cacheControl": "public, max-age=0, s-maxage=3600",
+							"metadata": {},
+							"text": "# 更新後の本文\n"
+						},
+						{
+							"key": "contents/articles/article/e99590a2a288dde170a38e1244883fd9.md",
+							"size": 47,
+							"sha256": "b2caffbd7c9bd844deb52d638c4e4dcfc86d8d0bd2c12e199ba01b607f75a014",
+							"contentType": "text/markdown; charset=utf-8",
+							"cacheControl": "public, max-age=0, s-maxage=3600",
+							"metadata": {},
+							"text": "# 最初の本文\n\n日本語を含む Markdown\n"
+						}
+					],
+					"thumbnail": []
+				}
+			}
+		},
+		{
+			"name": "以前の本文が返る",
+			"operation": "read",
+			"authenticated": false,
+			"request": {
+				"slug": "article"
+			},
+			"response": {
+				"status": 200,
+				"body": {
+					"content": "# 最初の本文\n\n日本語を含む Markdown\n",
+					"createdAt": "<time:1>",
+					"pv": 7,
+					"slug": "article",
+					"source": "zenn.dev",
+					"status": "published",
+					"tags": [
+						"add",
+						"keep"
+					],
+					"thumbnailUrl": "/thumbnails/second.webp",
+					"title": "更新後のタイトル",
+					"updatedAt": "<time:4>"
+				},
+				"cacheControl": "public, max-age=0, s-maxage=30, stale-while-revalidate=60"
+			},
+			"state": "unchanged"
+		},
+		{
+			"name": "タグを全て入れ替える",
+			"operation": "upsert",
+			"authenticated": true,
+			"request": {
+				"slug": "article",
+				"body": {
+					"title": "テスト記事",
+					"contentBody": "# 見出し\n\n本文です。\n",
+					"source": "www.kanaru.me",
+					"status": "published",
+					"tags": [
+						"x",
+						"y",
+						"z"
+					],
+					"thumbnailUrl": "/thumbnails/0123456789abcdef0123456789abcdef.webp"
+				}
+			},
+			"response": {
+				"status": 200,
+				"body": {
+					"createdAt": "<time:1>",
+					"pv": 7,
+					"slug": "article",
+					"source": "www.kanaru.me",
+					"status": "published",
+					"tags": [
+						"x",
+						"y",
+						"z"
+					],
+					"thumbnailUrl": "/thumbnails/0123456789abcdef0123456789abcdef.webp",
+					"title": "テスト記事",
+					"updatedAt": "<time:5>"
+				},
+				"cacheControl": "private, no-store"
+			},
+			"state": {
+				"dynamodb": [
+					{
+						"content_key": {
+							"S": "articles/article/02c963c820b57b00b7d3af916cc59915.md"
+						},
+						"created_at": {
+							"S": "<time:1>"
+						},
+						"filter_tag": {
+							"S": "#ALL"
+						},
+						"item_type": {
+							"S": "ARTICLE"
+						},
+						"pv": {
+							"N": "7"
+						},
+						"slug": {
+							"S": "article"
+						},
+						"source": {
+							"S": "www.kanaru.me"
+						},
+						"status": {
+							"S": "published"
+						},
+						"tags": {
+							"SS": [
+								"x",
+								"y",
+								"z"
+							]
+						},
+						"thumbnail_url": {
+							"S": "/thumbnails/0123456789abcdef0123456789abcdef.webp"
+						},
+						"title": {
+							"S": "テスト記事"
+						},
+						"updated_at": {
+							"S": "<time:5>"
+						}
+					},
+					{
+						"content_key": {
+							"S": "articles/article/02c963c820b57b00b7d3af916cc59915.md"
+						},
+						"created_at": {
+							"S": "<time:5>"
+						},
+						"filter_tag": {
+							"S": "x"
+						},
+						"item_type": {
+							"S": "TAG#x"
+						},
+						"slug": {
+							"S": "article"
+						},
+						"source": {
+							"S": "www.kanaru.me"
+						},
+						"status": {
+							"S": "published"
+						},
+						"tags": {
+							"SS": [
+								"x",
+								"y",
+								"z"
+							]
+						},
+						"title": {
+							"S": "テスト記事"
+						},
+						"updated_at": {
+							"S": "<time:5>"
+						}
+					},
+					{
+						"content_key": {
+							"S": "articles/article/02c963c820b57b00b7d3af916cc59915.md"
+						},
+						"created_at": {
+							"S": "<time:5>"
+						},
+						"filter_tag": {
+							"S": "y"
+						},
+						"item_type": {
+							"S": "TAG#y"
+						},
+						"slug": {
+							"S": "article"
+						},
+						"source": {
+							"S": "www.kanaru.me"
+						},
+						"status": {
+							"S": "published"
+						},
+						"tags": {
+							"SS": [
+								"x",
+								"y",
+								"z"
+							]
+						},
+						"title": {
+							"S": "テスト記事"
+						},
+						"updated_at": {
+							"S": "<time:5>"
+						}
+					},
+					{
+						"content_key": {
+							"S": "articles/article/02c963c820b57b00b7d3af916cc59915.md"
+						},
+						"created_at": {
+							"S": "<time:5>"
+						},
+						"filter_tag": {
+							"S": "z"
+						},
+						"item_type": {
+							"S": "TAG#z"
+						},
+						"slug": {
+							"S": "article"
+						},
+						"source": {
+							"S": "www.kanaru.me"
+						},
+						"status": {
+							"S": "published"
+						},
+						"tags": {
+							"SS": [
+								"x",
+								"y",
+								"z"
+							]
+						},
+						"title": {
+							"S": "テスト記事"
+						},
+						"updated_at": {
+							"S": "<time:5>"
+						}
+					}
+				],
+				"s3": {
+					"content": [
+						{
+							"key": "contents/articles/article/02c963c820b57b00b7d3af916cc59915.md",
+							"size": 29,
+							"sha256": "e3c0737162d08cd62b461d3a737b1cb29ca7cb978dfdcb580e97eaca39c91a64",
+							"contentType": "text/markdown; charset=utf-8",
+							"cacheControl": "public, max-age=0, s-maxage=3600",
+							"metadata": {},
+							"text": "# 見出し\n\n本文です。\n"
+						},
+						{
+							"key": "contents/articles/article/728be5ed2ffc68cb4488ba5b3ccf66e8.md",
+							"size": 21,
+							"sha256": "51716349e218af67b1739db339fe0cdbc6c73a1837850693049d836e1a252db0",
+							"contentType": "text/markdown; charset=utf-8",
+							"cacheControl": "public, max-age=0, s-maxage=3600",
+							"metadata": {},
+							"text": "# 更新後の本文\n"
+						},
+						{
+							"key": "contents/articles/article/e99590a2a288dde170a38e1244883fd9.md",
+							"size": 47,
+							"sha256": "b2caffbd7c9bd844deb52d638c4e4dcfc86d8d0bd2c12e199ba01b607f75a014",
+							"contentType": "text/markdown; charset=utf-8",
+							"cacheControl": "public, max-age=0, s-maxage=3600",
+							"metadata": {},
+							"text": "# 最初の本文\n\n日本語を含む Markdown\n"
+						}
+					],
+					"thumbnail": []
+				}
+			}
+		},
+		{
+			"name": "日本語の slug・タグで作成する",
+			"operation": "upsert",
+			"authenticated": true,
+			"request": {
+				"slug": "日本語の記事",
+				"body": {
+					"title": "テスト記事",
+					"contentBody": "# 見出し\n\n本文です。\n",
+					"source": "www.kanaru.me",
+					"status": "published",
+					"tags": [
+						"日本語タグ"
+					],
+					"thumbnailUrl": "/thumbnails/0123456789abcdef0123456789abcdef.webp"
+				}
+			},
+			"response": {
+				"status": 201,
+				"body": {
+					"createdAt": "<time:6>",
+					"pv": 0,
+					"slug": "日本語の記事",
+					"source": "www.kanaru.me",
+					"status": "published",
+					"tags": [
+						"日本語タグ"
+					],
+					"thumbnailUrl": "/thumbnails/0123456789abcdef0123456789abcdef.webp",
+					"title": "テスト記事",
+					"updatedAt": "<time:6>"
+				},
+				"cacheControl": "private, no-store"
+			},
+			"state": {
+				"dynamodb": [
+					{
+						"content_key": {
+							"S": "articles/article/02c963c820b57b00b7d3af916cc59915.md"
+						},
+						"created_at": {
+							"S": "<time:1>"
+						},
+						"filter_tag": {
+							"S": "#ALL"
+						},
+						"item_type": {
+							"S": "ARTICLE"
+						},
+						"pv": {
+							"N": "7"
+						},
+						"slug": {
+							"S": "article"
+						},
+						"source": {
+							"S": "www.kanaru.me"
+						},
+						"status": {
+							"S": "published"
+						},
+						"tags": {
+							"SS": [
+								"x",
+								"y",
+								"z"
+							]
+						},
+						"thumbnail_url": {
+							"S": "/thumbnails/0123456789abcdef0123456789abcdef.webp"
+						},
+						"title": {
+							"S": "テスト記事"
+						},
+						"updated_at": {
+							"S": "<time:5>"
+						}
+					},
+					{
+						"content_key": {
+							"S": "articles/article/02c963c820b57b00b7d3af916cc59915.md"
+						},
+						"created_at": {
+							"S": "<time:5>"
+						},
+						"filter_tag": {
+							"S": "x"
+						},
+						"item_type": {
+							"S": "TAG#x"
+						},
+						"slug": {
+							"S": "article"
+						},
+						"source": {
+							"S": "www.kanaru.me"
+						},
+						"status": {
+							"S": "published"
+						},
+						"tags": {
+							"SS": [
+								"x",
+								"y",
+								"z"
+							]
+						},
+						"title": {
+							"S": "テスト記事"
+						},
+						"updated_at": {
+							"S": "<time:5>"
+						}
+					},
+					{
+						"content_key": {
+							"S": "articles/article/02c963c820b57b00b7d3af916cc59915.md"
+						},
+						"created_at": {
+							"S": "<time:5>"
+						},
+						"filter_tag": {
+							"S": "y"
+						},
+						"item_type": {
+							"S": "TAG#y"
+						},
+						"slug": {
+							"S": "article"
+						},
+						"source": {
+							"S": "www.kanaru.me"
+						},
+						"status": {
+							"S": "published"
+						},
+						"tags": {
+							"SS": [
+								"x",
+								"y",
+								"z"
+							]
+						},
+						"title": {
+							"S": "テスト記事"
+						},
+						"updated_at": {
+							"S": "<time:5>"
+						}
+					},
+					{
+						"content_key": {
+							"S": "articles/article/02c963c820b57b00b7d3af916cc59915.md"
+						},
+						"created_at": {
+							"S": "<time:5>"
+						},
+						"filter_tag": {
+							"S": "z"
+						},
+						"item_type": {
+							"S": "TAG#z"
+						},
+						"slug": {
+							"S": "article"
+						},
+						"source": {
+							"S": "www.kanaru.me"
+						},
+						"status": {
+							"S": "published"
+						},
+						"tags": {
+							"SS": [
+								"x",
+								"y",
+								"z"
+							]
+						},
+						"title": {
+							"S": "テスト記事"
+						},
+						"updated_at": {
+							"S": "<time:5>"
+						}
+					},
+					{
+						"content_key": {
+							"S": "articles/日本語の記事/02c963c820b57b00b7d3af916cc59915.md"
+						},
+						"created_at": {
+							"S": "<time:6>"
+						},
+						"filter_tag": {
+							"S": "#ALL"
+						},
+						"item_type": {
+							"S": "ARTICLE"
+						},
+						"pv": {
+							"N": "0"
+						},
+						"slug": {
+							"S": "日本語の記事"
+						},
+						"source": {
+							"S": "www.kanaru.me"
+						},
+						"status": {
+							"S": "published"
+						},
+						"tags": {
+							"SS": [
+								"日本語タグ"
+							]
+						},
+						"thumbnail_url": {
+							"S": "/thumbnails/0123456789abcdef0123456789abcdef.webp"
+						},
+						"title": {
+							"S": "テスト記事"
+						},
+						"updated_at": {
+							"S": "<time:6>"
+						}
+					},
+					{
+						"content_key": {
+							"S": "articles/日本語の記事/02c963c820b57b00b7d3af916cc59915.md"
+						},
+						"created_at": {
+							"S": "<time:6>"
+						},
+						"filter_tag": {
+							"S": "日本語タグ"
+						},
+						"item_type": {
+							"S": "TAG#日本語タグ"
+						},
+						"slug": {
+							"S": "日本語の記事"
+						},
+						"source": {
+							"S": "www.kanaru.me"
+						},
+						"status": {
+							"S": "published"
+						},
+						"tags": {
+							"SS": [
+								"日本語タグ"
+							]
+						},
+						"title": {
+							"S": "テスト記事"
+						},
+						"updated_at": {
+							"S": "<time:6>"
+						}
+					}
+				],
+				"s3": {
+					"content": [
+						{
+							"key": "contents/articles/article/02c963c820b57b00b7d3af916cc59915.md",
+							"size": 29,
+							"sha256": "e3c0737162d08cd62b461d3a737b1cb29ca7cb978dfdcb580e97eaca39c91a64",
+							"contentType": "text/markdown; charset=utf-8",
+							"cacheControl": "public, max-age=0, s-maxage=3600",
+							"metadata": {},
+							"text": "# 見出し\n\n本文です。\n"
+						},
+						{
+							"key": "contents/articles/article/728be5ed2ffc68cb4488ba5b3ccf66e8.md",
+							"size": 21,
+							"sha256": "51716349e218af67b1739db339fe0cdbc6c73a1837850693049d836e1a252db0",
+							"contentType": "text/markdown; charset=utf-8",
+							"cacheControl": "public, max-age=0, s-maxage=3600",
+							"metadata": {},
+							"text": "# 更新後の本文\n"
+						},
+						{
+							"key": "contents/articles/article/e99590a2a288dde170a38e1244883fd9.md",
+							"size": 47,
+							"sha256": "b2caffbd7c9bd844deb52d638c4e4dcfc86d8d0bd2c12e199ba01b607f75a014",
+							"contentType": "text/markdown; charset=utf-8",
+							"cacheControl": "public, max-age=0, s-maxage=3600",
+							"metadata": {},
+							"text": "# 最初の本文\n\n日本語を含む Markdown\n"
+						},
+						{
+							"key": "contents/articles/日本語の記事/02c963c820b57b00b7d3af916cc59915.md",
+							"size": 29,
+							"sha256": "e3c0737162d08cd62b461d3a737b1cb29ca7cb978dfdcb580e97eaca39c91a64",
+							"contentType": "text/markdown; charset=utf-8",
+							"cacheControl": "public, max-age=0, s-maxage=3600",
+							"metadata": {},
+							"text": "# 見出し\n\n本文です。\n"
+						}
+					],
+					"thumbnail": []
+				}
+			}
+		},
+		{
+			"name": "日本語のタグで絞り込む",
+			"operation": "list",
+			"authenticated": false,
+			"request": {
+				"query": {
+					"tag": "日本語タグ"
+				}
+			},
+			"response": {
+				"status": 200,
+				"body": [
+					{
+						"createdAt": "<time:6>",
+						"pv": 0,
+						"slug": "日本語の記事",
+						"source": "www.kanaru.me",
+						"status": "published",
+						"tags": [
+							"日本語タグ"
+						],
+						"thumbnailUrl": "/thumbnails/0123456789abcdef0123456789abcdef.webp",
+						"title": "テスト記事",
+						"updatedAt": "<time:6>"
+					}
+				],
+				"cacheControl": "public, max-age=0, s-maxage=30, stale-while-revalidate=60"
+			},
+			"state": "unchanged"
+		}
+	]
+}

@@ -3,6 +3,7 @@ packages:
   - infrastructure
   - functions/*
   - cms-cli
+  - packages/*
 
 injectWorkspacePackages: true
 

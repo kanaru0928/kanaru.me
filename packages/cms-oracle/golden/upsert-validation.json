@@ -1,0 +1,791 @@
+{
+	"id": "upsert-validation",
+	"description": "upsert のバリデーション。スキーマ違反は 400、Go のドメイン検証違反は 422 で、いずれも書き込まない",
+	"steps": [
+		{
+			"name": "既存の記事を作成しておく",
+			"operation": "upsert",
+			"authenticated": true,
+			"request": {
+				"slug": "existing",
+				"body": {
+					"title": "テスト記事",
+					"contentBody": "# 見出し\n\n本文です。\n",
+					"source": "www.kanaru.me",
+					"status": "published",
+					"tags": [
+						"common"
+					],
+					"thumbnailUrl": "/thumbnails/0123456789abcdef0123456789abcdef.webp"
+				}
+			},
+			"response": {
+				"status": 201,
+				"body": {
+					"createdAt": "<time:1>",
+					"pv": 0,
+					"slug": "existing",
+					"source": "www.kanaru.me",
+					"status": "published",
+					"tags": [
+						"common"
+					],
+					"thumbnailUrl": "/thumbnails/0123456789abcdef0123456789abcdef.webp",
+					"title": "テスト記事",
+					"updatedAt": "<time:1>"
+				},
+				"cacheControl": "private, no-store"
+			},
+			"state": {
+				"dynamodb": [
+					{
+						"content_key": {
+							"S": "articles/existing/02c963c820b57b00b7d3af916cc59915.md"
+						},
+						"created_at": {
+							"S": "<time:1>"
+						},
+						"filter_tag": {
+							"S": "#ALL"
+						},
+						"item_type": {
+							"S": "ARTICLE"
+						},
+						"pv": {
+							"N": "0"
+						},
+						"slug": {
+							"S": "existing"
+						},
+						"source": {
+							"S": "www.kanaru.me"
+						},
+						"status": {
+							"S": "published"
+						},
+						"tags": {
+							"SS": [
+								"common"
+							]
+						},
+						"thumbnail_url": {
+							"S": "/thumbnails/0123456789abcdef0123456789abcdef.webp"
+						},
+						"title": {
+							"S": "テスト記事"
+						},
+						"updated_at": {
+							"S": "<time:1>"
+						}
+					},
+					{
+						"content_key": {
+							"S": "articles/existing/02c963c820b57b00b7d3af916cc59915.md"
+						},
+						"created_at": {
+							"S": "<time:1>"
+						},
+						"filter_tag": {
+							"S": "common"
+						},
+						"item_type": {
+							"S": "TAG#common"
+						},
+						"slug": {
+							"S": "existing"
+						},
+						"source": {
+							"S": "www.kanaru.me"
+						},
+						"status": {
+							"S": "published"
+						},
+						"tags": {
+							"SS": [
+								"common"
+							]
+						},
+						"title": {
+							"S": "テスト記事"
+						},
+						"updated_at": {
+							"S": "<time:1>"
+						}
+					}
+				],
+				"s3": {
+					"content": [
+						{
+							"key": "contents/articles/existing/02c963c820b57b00b7d3af916cc59915.md",
+							"size": 29,
+							"sha256": "e3c0737162d08cd62b461d3a737b1cb29ca7cb978dfdcb580e97eaca39c91a64",
+							"contentType": "text/markdown; charset=utf-8",
+							"cacheControl": "public, max-age=0, s-maxage=3600",
+							"metadata": {},
+							"text": "# 見出し\n\n本文です。\n"
+						}
+					],
+					"thumbnail": []
+				}
+			}
+		},
+		{
+			"name": "title がない",
+			"operation": "upsert",
+			"authenticated": true,
+			"request": {
+				"slug": "invalid",
+				"body": {
+					"contentBody": "# 見出し\n\n本文です。\n",
+					"source": "www.kanaru.me",
+					"status": "published",
+					"tags": [
+						"common"
+					],
+					"thumbnailUrl": "/thumbnails/0123456789abcdef0123456789abcdef.webp"
+				}
+			},
+			"response": {
+				"status": 400,
+				"body": {
+					"message": "request body has an error: doesn't match schema #/components/schemas/UpsertTextArticle: Error at \"/title\": property \"title\" is missing"
+				},
+				"cacheControl": "private, no-store"
+			},
+			"state": "unchanged"
+		},
+		{
+			"name": "title が空",
+			"operation": "upsert",
+			"authenticated": true,
+			"request": {
+				"slug": "invalid",
+				"body": {
+					"title": "",
+					"contentBody": "# 見出し\n\n本文です。\n",
+					"source": "www.kanaru.me",
+					"status": "published",
+					"tags": [
+						"common"
+					],
+					"thumbnailUrl": "/thumbnails/0123456789abcdef0123456789abcdef.webp"
+				}
+			},
+			"response": {
+				"status": 400,
+				"body": {
+					"message": "request body has an error: doesn't match schema #/components/schemas/UpsertTextArticle: Error at \"/title\": minimum string length is 1"
+				},
+				"cacheControl": "private, no-store"
+			},
+			"state": "unchanged"
+		},
+		{
+			"name": "title が 201 文字",
+			"operation": "upsert",
+			"authenticated": true,
+			"request": {
+				"slug": "invalid",
+				"body": {
+					"title": "ttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt",
+					"contentBody": "# 見出し\n\n本文です。\n",
+					"source": "www.kanaru.me",
+					"status": "published",
+					"tags": [
+						"common"
+					],
+					"thumbnailUrl": "/thumbnails/0123456789abcdef0123456789abcdef.webp"
+				}
+			},
+			"response": {
+				"status": 400,
+				"body": {
+					"message": "request body has an error: doesn't match schema #/components/schemas/UpsertTextArticle: Error at \"/title\": maximum string length is 200"
+				},
+				"cacheControl": "private, no-store"
+			},
+			"state": "unchanged"
+		},
+		{
+			"name": "contentBody が空",
+			"operation": "upsert",
+			"authenticated": true,
+			"request": {
+				"slug": "invalid",
+				"body": {
+					"title": "テスト記事",
+					"contentBody": "",
+					"source": "www.kanaru.me",
+					"status": "published",
+					"tags": [
+						"common"
+					],
+					"thumbnailUrl": "/thumbnails/0123456789abcdef0123456789abcdef.webp"
+				}
+			},
+			"response": {
+				"status": 400,
+				"body": {
+					"message": "request body has an error: doesn't match schema #/components/schemas/UpsertTextArticle: Error at \"/contentBody\": minimum string length is 1"
+				},
+				"cacheControl": "private, no-store"
+			},
+			"state": "unchanged"
+		},
+		{
+			"name": "source が 101 文字",
+			"operation": "upsert",
+			"authenticated": true,
+			"request": {
+				"slug": "invalid",
+				"body": {
+					"title": "テスト記事",
+					"contentBody": "# 見出し\n\n本文です。\n",
+					"source": "sssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss",
+					"status": "published",
+					"tags": [
+						"common"
+					],
+					"thumbnailUrl": "/thumbnails/0123456789abcdef0123456789abcdef.webp"
+				}
+			},
+			"response": {
+				"status": 400,
+				"body": {
+					"message": "request body has an error: doesn't match schema #/components/schemas/UpsertTextArticle: Error at \"/source\": maximum string length is 100"
+				},
+				"cacheControl": "private, no-store"
+			},
+			"state": "unchanged"
+		},
+		{
+			"name": "status が列挙値以外",
+			"operation": "upsert",
+			"authenticated": true,
+			"request": {
+				"slug": "invalid",
+				"body": {
+					"title": "テスト記事",
+					"contentBody": "# 見出し\n\n本文です。\n",
+					"source": "www.kanaru.me",
+					"status": "draft",
+					"tags": [
+						"common"
+					],
+					"thumbnailUrl": "/thumbnails/0123456789abcdef0123456789abcdef.webp"
+				}
+			},
+			"response": {
+				"status": 400,
+				"body": {
+					"message": "request body has an error: doesn't match schema #/components/schemas/UpsertTextArticle: Error at \"/status\": value is not one of the allowed values [\"published\",\"unpublished\"]"
+				},
+				"cacheControl": "private, no-store"
+			},
+			"state": "unchanged"
+		},
+		{
+			"name": "tags が空配列",
+			"operation": "upsert",
+			"authenticated": true,
+			"request": {
+				"slug": "invalid",
+				"body": {
+					"title": "テスト記事",
+					"contentBody": "# 見出し\n\n本文です。\n",
+					"source": "www.kanaru.me",
+					"status": "published",
+					"tags": [],
+					"thumbnailUrl": "/thumbnails/0123456789abcdef0123456789abcdef.webp"
+				}
+			},
+			"response": {
+				"status": 400,
+				"body": {
+					"message": "request body has an error: doesn't match schema #/components/schemas/UpsertTextArticle: Error at \"/tags\": minimum number of items is 1"
+				},
+				"cacheControl": "private, no-store"
+			},
+			"state": "unchanged"
+		},
+		{
+			"name": "tags が配列でない",
+			"operation": "upsert",
+			"authenticated": true,
+			"request": {
+				"slug": "invalid",
+				"body": {
+					"title": "テスト記事",
+					"contentBody": "# 見出し\n\n本文です。\n",
+					"source": "www.kanaru.me",
+					"status": "published",
+					"tags": "common",
+					"thumbnailUrl": "/thumbnails/0123456789abcdef0123456789abcdef.webp"
+				}
+			},
+			"response": {
+				"status": 400,
+				"body": {
+					"message": "request body has an error: doesn't match schema #/components/schemas/UpsertTextArticle: Error at \"/tags\": value must be an array"
+				},
+				"cacheControl": "private, no-store"
+			},
+			"state": "unchanged"
+		},
+		{
+			"name": "thumbnailUrl が空",
+			"operation": "upsert",
+			"authenticated": true,
+			"request": {
+				"slug": "invalid",
+				"body": {
+					"title": "テスト記事",
+					"contentBody": "# 見出し\n\n本文です。\n",
+					"source": "www.kanaru.me",
+					"status": "published",
+					"tags": [
+						"common"
+					],
+					"thumbnailUrl": ""
+				}
+			},
+			"response": {
+				"status": 400,
+				"body": {
+					"message": "request body has an error: doesn't match schema #/components/schemas/UpsertTextArticle: Error at \"/thumbnailUrl\": minimum string length is 1"
+				},
+				"cacheControl": "private, no-store"
+			},
+			"state": "unchanged"
+		},
+		{
+			"name": "thumbnailUrl が 2001 文字",
+			"operation": "upsert",
+			"authenticated": true,
+			"request": {
+				"slug": "invalid",
+				"body": {
+					"title": "テスト記事",
+					"contentBody": "# 見出し\n\n本文です。\n",
+					"source": "www.kanaru.me",
+					"status": "published",
+					"tags": [
+						"common"
+					],
+					"thumbnailUrl": "<string length=2001 bytes=2001 sha256=9c491712db17ea767d9d8fa3b615454aad38bbb2119d49c0a0fe71410338dc32>"
+				}
+			},
+			"response": {
+				"status": 400,
+				"body": {
+					"message": "request body has an error: doesn't match schema #/components/schemas/UpsertTextArticle: Error at \"/thumbnailUrl\": maximum string length is 2000"
+				},
+				"cacheControl": "private, no-store"
+			},
+			"state": "unchanged"
+		},
+		{
+			"name": "本文が空オブジェクト",
+			"operation": "upsert",
+			"authenticated": true,
+			"request": {
+				"slug": "invalid",
+				"body": {}
+			},
+			"response": {
+				"status": 400,
+				"body": {
+					"message": "request body has an error: doesn't match schema #/components/schemas/UpsertTextArticle: Error at \"/title\": property \"title\" is missing"
+				},
+				"cacheControl": "private, no-store"
+			},
+			"state": "unchanged"
+		},
+		{
+			"name": "既存の記事にスキーマ違反の更新をしても変わらない",
+			"operation": "upsert",
+			"authenticated": true,
+			"request": {
+				"slug": "existing",
+				"body": {
+					"title": "",
+					"contentBody": "# 見出し\n\n本文です。\n",
+					"source": "www.kanaru.me",
+					"status": "published",
+					"tags": [
+						"common"
+					],
+					"thumbnailUrl": "/thumbnails/0123456789abcdef0123456789abcdef.webp"
+				}
+			},
+			"response": {
+				"status": 400,
+				"body": {
+					"message": "request body has an error: doesn't match schema #/components/schemas/UpsertTextArticle: Error at \"/title\": minimum string length is 1"
+				},
+				"cacheControl": "private, no-store"
+			},
+			"state": "unchanged"
+		},
+		{
+			"name": "slug が 101 バイト",
+			"operation": "upsert",
+			"authenticated": true,
+			"request": {
+				"slug": "sssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss",
+				"body": {
+					"title": "テスト記事",
+					"contentBody": "# 見出し\n\n本文です。\n",
+					"source": "www.kanaru.me",
+					"status": "published",
+					"tags": [
+						"common"
+					],
+					"thumbnailUrl": "/thumbnails/0123456789abcdef0123456789abcdef.webp"
+				}
+			},
+			"response": {
+				"status": 422,
+				"body": {
+					"error": "slug must be between 1 and 100 characters"
+				},
+				"cacheControl": "private, no-store"
+			},
+			"state": "unchanged"
+		},
+		{
+			"name": "title が 67 文字（201 バイト）",
+			"operation": "upsert",
+			"authenticated": true,
+			"request": {
+				"slug": "invalid",
+				"body": {
+					"title": "あああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああ",
+					"contentBody": "# 見出し\n\n本文です。\n",
+					"source": "www.kanaru.me",
+					"status": "published",
+					"tags": [
+						"common"
+					],
+					"thumbnailUrl": "/thumbnails/0123456789abcdef0123456789abcdef.webp"
+				}
+			},
+			"response": {
+				"status": 422,
+				"body": {
+					"error": "title must be between 1 and 200 characters"
+				},
+				"cacheControl": "private, no-store"
+			},
+			"state": "unchanged"
+		},
+		{
+			"name": "source が 34 文字（102 バイト）",
+			"operation": "upsert",
+			"authenticated": true,
+			"request": {
+				"slug": "invalid",
+				"body": {
+					"title": "テスト記事",
+					"contentBody": "# 見出し\n\n本文です。\n",
+					"source": "ああああああああああああああああああああああああああああああああああ",
+					"status": "published",
+					"tags": [
+						"common"
+					],
+					"thumbnailUrl": "/thumbnails/0123456789abcdef0123456789abcdef.webp"
+				}
+			},
+			"response": {
+				"status": 422,
+				"body": {
+					"error": "source must be between 1 and 100 characters"
+				},
+				"cacheControl": "private, no-store"
+			},
+			"state": "unchanged"
+		},
+		{
+			"name": "タグが 21 個",
+			"operation": "upsert",
+			"authenticated": true,
+			"request": {
+				"slug": "invalid",
+				"body": {
+					"title": "テスト記事",
+					"contentBody": "# 見出し\n\n本文です。\n",
+					"source": "www.kanaru.me",
+					"status": "published",
+					"tags": [
+						"tag-0",
+						"tag-1",
+						"tag-2",
+						"tag-3",
+						"tag-4",
+						"tag-5",
+						"tag-6",
+						"tag-7",
+						"tag-8",
+						"tag-9",
+						"tag-10",
+						"tag-11",
+						"tag-12",
+						"tag-13",
+						"tag-14",
+						"tag-15",
+						"tag-16",
+						"tag-17",
+						"tag-18",
+						"tag-19",
+						"tag-20"
+					],
+					"thumbnailUrl": "/thumbnails/0123456789abcdef0123456789abcdef.webp"
+				}
+			},
+			"response": {
+				"status": 422,
+				"body": {
+					"error": "number of tags must be between 1 and 20"
+				},
+				"cacheControl": "private, no-store"
+			},
+			"state": "unchanged"
+		},
+		{
+			"name": "3 番目のタグが空",
+			"operation": "upsert",
+			"authenticated": true,
+			"request": {
+				"slug": "invalid",
+				"body": {
+					"title": "テスト記事",
+					"contentBody": "# 見出し\n\n本文です。\n",
+					"source": "www.kanaru.me",
+					"status": "published",
+					"tags": [
+						"a",
+						"b",
+						""
+					],
+					"thumbnailUrl": "/thumbnails/0123456789abcdef0123456789abcdef.webp"
+				}
+			},
+			"response": {
+				"status": 422,
+				"body": {
+					"error": "each tag must be between 1 and 50 characters, but tag at index 2 is invalid"
+				},
+				"cacheControl": "private, no-store"
+			},
+			"state": "unchanged"
+		},
+		{
+			"name": "タグが 51 バイト",
+			"operation": "upsert",
+			"authenticated": true,
+			"request": {
+				"slug": "invalid",
+				"body": {
+					"title": "テスト記事",
+					"contentBody": "# 見出し\n\n本文です。\n",
+					"source": "www.kanaru.me",
+					"status": "published",
+					"tags": [
+						"ttttttttttttttttttttttttttttttttttttttttttttttttttt"
+					],
+					"thumbnailUrl": "/thumbnails/0123456789abcdef0123456789abcdef.webp"
+				}
+			},
+			"response": {
+				"status": 422,
+				"body": {
+					"error": "each tag must be between 1 and 50 characters, but tag at index 0 is invalid"
+				},
+				"cacheControl": "private, no-store"
+			},
+			"state": "unchanged"
+		},
+		{
+			"name": "thumbnailUrl が 667 文字（2001 バイト）",
+			"operation": "upsert",
+			"authenticated": true,
+			"request": {
+				"slug": "invalid",
+				"body": {
+					"title": "テスト記事",
+					"contentBody": "# 見出し\n\n本文です。\n",
+					"source": "www.kanaru.me",
+					"status": "published",
+					"tags": [
+						"common"
+					],
+					"thumbnailUrl": "あああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああ"
+				}
+			},
+			"response": {
+				"status": 422,
+				"body": {
+					"error": "thumbnailURL must be between 1 and 2000 characters"
+				},
+				"cacheControl": "private, no-store"
+			},
+			"state": "unchanged"
+		},
+		{
+			"name": "本文が 100001 バイト",
+			"operation": "upsert",
+			"authenticated": true,
+			"request": {
+				"slug": "invalid",
+				"body": {
+					"title": "テスト記事",
+					"contentBody": "<string length=100001 bytes=100001 sha256=6adba2b476af322cc7609285bffa52dda2738f89627d16f356fbc122fcbd0988>",
+					"source": "www.kanaru.me",
+					"status": "published",
+					"tags": [
+						"common"
+					],
+					"thumbnailUrl": "/thumbnails/0123456789abcdef0123456789abcdef.webp"
+				}
+			},
+			"response": {
+				"status": 422,
+				"body": {
+					"error": "content must be between 1 and 100000 characters"
+				},
+				"cacheControl": "private, no-store"
+			},
+			"state": "unchanged"
+		},
+		{
+			"name": "本文が 33334 文字（100002 バイト）",
+			"operation": "upsert",
+			"authenticated": true,
+			"request": {
+				"slug": "invalid",
+				"body": {
+					"title": "テスト記事",
+					"contentBody": "<string length=33334 bytes=100002 sha256=8afb4b8472fa6f492d1e0677af62f1b26292bb87dbc7306e335ccff0f02bd541>",
+					"source": "www.kanaru.me",
+					"status": "published",
+					"tags": [
+						"common"
+					],
+					"thumbnailUrl": "/thumbnails/0123456789abcdef0123456789abcdef.webp"
+				}
+			},
+			"response": {
+				"status": 422,
+				"body": {
+					"error": "content must be between 1 and 100000 characters"
+				},
+				"cacheControl": "private, no-store"
+			},
+			"state": "unchanged"
+		},
+		{
+			"name": "本文と slug が両方不正な場合は本文のエラーを返す",
+			"operation": "upsert",
+			"authenticated": true,
+			"request": {
+				"slug": "sssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss",
+				"body": {
+					"title": "テスト記事",
+					"contentBody": "<string length=100001 bytes=100001 sha256=6adba2b476af322cc7609285bffa52dda2738f89627d16f356fbc122fcbd0988>",
+					"source": "www.kanaru.me",
+					"status": "published",
+					"tags": [
+						"common"
+					],
+					"thumbnailUrl": "/thumbnails/0123456789abcdef0123456789abcdef.webp"
+				}
+			},
+			"response": {
+				"status": 422,
+				"body": {
+					"error": "content must be between 1 and 100000 characters"
+				},
+				"cacheControl": "private, no-store"
+			},
+			"state": "unchanged"
+		},
+		{
+			"name": "slug とタグが両方不正な場合は slug のエラーを返す",
+			"operation": "upsert",
+			"authenticated": true,
+			"request": {
+				"slug": "sssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss",
+				"body": {
+					"title": "テスト記事",
+					"contentBody": "# 見出し\n\n本文です。\n",
+					"source": "www.kanaru.me",
+					"status": "published",
+					"tags": [
+						""
+					],
+					"thumbnailUrl": "/thumbnails/0123456789abcdef0123456789abcdef.webp"
+				}
+			},
+			"response": {
+				"status": 422,
+				"body": {
+					"error": "slug must be between 1 and 100 characters"
+				},
+				"cacheControl": "private, no-store"
+			},
+			"state": "unchanged"
+		},
+		{
+			"name": "title と source が両方不正な場合は title のエラーを返す",
+			"operation": "upsert",
+			"authenticated": true,
+			"request": {
+				"slug": "invalid",
+				"body": {
+					"title": "あああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああ",
+					"contentBody": "# 見出し\n\n本文です。\n",
+					"source": "ああああああああああああああああああああああああああああああああああ",
+					"status": "published",
+					"tags": [
+						"common"
+					],
+					"thumbnailUrl": "/thumbnails/0123456789abcdef0123456789abcdef.webp"
+				}
+			},
+			"response": {
+				"status": 422,
+				"body": {
+					"error": "title must be between 1 and 200 characters"
+				},
+				"cacheControl": "private, no-store"
+			},
+			"state": "unchanged"
+		},
+		{
+			"name": "既存の記事に 422 となる更新をしても変わらない",
+			"operation": "upsert",
+			"authenticated": true,
+			"request": {
+				"slug": "existing",
+				"body": {
+					"title": "テスト記事",
+					"contentBody": "# 見出し\n\n本文です。\n",
+					"source": "www.kanaru.me",
+					"status": "published",
+					"tags": [
+						""
+					],
+					"thumbnailUrl": "/thumbnails/0123456789abcdef0123456789abcdef.webp"
+				}
+			},
+			"response": {
+				"status": 422,
+				"body": {
+					"error": "each tag must be between 1 and 50 characters, but tag at index 0 is invalid"
+				},
+				"cacheControl": "private, no-store"
+			},
+			"state": "unchanged"
+		}
+	]
+}
