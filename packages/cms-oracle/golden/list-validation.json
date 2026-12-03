@@ -1,0 +1,132 @@
+{
+	"id": "list-validation",
+	"description": "一覧のクエリのバリデーション（OpenAPI バリデーターによる 400）",
+	"steps": [
+		{
+			"name": "limit=0 は下限未満",
+			"operation": "list",
+			"authenticated": false,
+			"request": {
+				"query": {
+					"limit": "0"
+				}
+			},
+			"response": {
+				"status": 400,
+				"body": {
+					"message": "parameter \"limit\" in query has an error: number must be at least 1"
+				},
+				"cacheControl": "private, no-store"
+			},
+			"state": "unchanged"
+		},
+		{
+			"name": "limit=101 は上限超過",
+			"operation": "list",
+			"authenticated": false,
+			"request": {
+				"query": {
+					"limit": "101"
+				}
+			},
+			"response": {
+				"status": 400,
+				"body": {
+					"message": "parameter \"limit\" in query has an error: number must be at most 100"
+				},
+				"cacheControl": "private, no-store"
+			},
+			"state": "unchanged"
+		},
+		{
+			"name": "limit=-1",
+			"operation": "list",
+			"authenticated": false,
+			"request": {
+				"query": {
+					"limit": "-1"
+				}
+			},
+			"response": {
+				"status": 400,
+				"body": {
+					"message": "parameter \"limit\" in query has an error: number must be at least 1"
+				},
+				"cacheControl": "private, no-store"
+			},
+			"state": "unchanged"
+		},
+		{
+			"name": "limit が数値でない",
+			"operation": "list",
+			"authenticated": false,
+			"request": {
+				"query": {
+					"limit": "abc"
+				}
+			},
+			"response": {
+				"status": 400,
+				"body": {
+					"message": "parameter \"limit\" in query has an error: value abc: an invalid integer: invalid syntax"
+				},
+				"cacheControl": "private, no-store"
+			},
+			"state": "unchanged"
+		},
+		{
+			"name": "認証ありでも limit=0 は 400",
+			"operation": "list",
+			"authenticated": true,
+			"request": {
+				"query": {
+					"limit": "0"
+				}
+			},
+			"response": {
+				"status": 400,
+				"body": {
+					"message": "parameter \"limit\" in query has an error: number must be at least 1"
+				},
+				"cacheControl": "private, no-store"
+			},
+			"state": "unchanged"
+		},
+		{
+			"name": "status が列挙値以外",
+			"operation": "list",
+			"authenticated": false,
+			"request": {
+				"query": {
+					"status": "draft"
+				}
+			},
+			"response": {
+				"status": 400,
+				"body": {
+					"message": "parameter \"status\" in query has an error: value is not one of the allowed values [\"published\",\"unpublished\"]"
+				},
+				"cacheControl": "private, no-store"
+			},
+			"state": "unchanged"
+		},
+		{
+			"name": "order が列挙値以外",
+			"operation": "list",
+			"authenticated": false,
+			"request": {
+				"query": {
+					"order": "random"
+				}
+			},
+			"response": {
+				"status": 400,
+				"body": {
+					"message": "parameter \"order\" in query has an error: value is not one of the allowed values [\"asc\",\"desc\"]"
+				},
+				"cacheControl": "private, no-store"
+			},
+			"state": "unchanged"
+		}
+	]
+}

@@ -1,0 +1,856 @@
+{
+	"id": "read",
+	"description": "詳細の取得、存在しない記事の 404、未認証での非公開記事の隠蔽",
+	"steps": [
+		{
+			"name": "公開記事を作成する",
+			"operation": "upsert",
+			"authenticated": true,
+			"request": {
+				"slug": "public-article",
+				"body": {
+					"title": "公開記事",
+					"contentBody": "# 見出し\n\n本文です。\n",
+					"source": "www.kanaru.me",
+					"status": "published",
+					"tags": [
+						"common"
+					],
+					"thumbnailUrl": "/thumbnails/0123456789abcdef0123456789abcdef.webp"
+				}
+			},
+			"response": {
+				"status": 201,
+				"body": {
+					"createdAt": "<time:1>",
+					"pv": 0,
+					"slug": "public-article",
+					"source": "www.kanaru.me",
+					"status": "published",
+					"tags": [
+						"common"
+					],
+					"thumbnailUrl": "/thumbnails/0123456789abcdef0123456789abcdef.webp",
+					"title": "公開記事",
+					"updatedAt": "<time:1>"
+				},
+				"cacheControl": "private, no-store"
+			},
+			"state": {
+				"dynamodb": [
+					{
+						"content_key": {
+							"S": "articles/public-article/02c963c820b57b00b7d3af916cc59915.md"
+						},
+						"created_at": {
+							"S": "<time:1>"
+						},
+						"filter_tag": {
+							"S": "#ALL"
+						},
+						"item_type": {
+							"S": "ARTICLE"
+						},
+						"pv": {
+							"N": "0"
+						},
+						"slug": {
+							"S": "public-article"
+						},
+						"source": {
+							"S": "www.kanaru.me"
+						},
+						"status": {
+							"S": "published"
+						},
+						"tags": {
+							"SS": [
+								"common"
+							]
+						},
+						"thumbnail_url": {
+							"S": "/thumbnails/0123456789abcdef0123456789abcdef.webp"
+						},
+						"title": {
+							"S": "公開記事"
+						},
+						"updated_at": {
+							"S": "<time:1>"
+						}
+					},
+					{
+						"content_key": {
+							"S": "articles/public-article/02c963c820b57b00b7d3af916cc59915.md"
+						},
+						"created_at": {
+							"S": "<time:1>"
+						},
+						"filter_tag": {
+							"S": "common"
+						},
+						"item_type": {
+							"S": "TAG#common"
+						},
+						"slug": {
+							"S": "public-article"
+						},
+						"source": {
+							"S": "www.kanaru.me"
+						},
+						"status": {
+							"S": "published"
+						},
+						"tags": {
+							"SS": [
+								"common"
+							]
+						},
+						"title": {
+							"S": "公開記事"
+						},
+						"updated_at": {
+							"S": "<time:1>"
+						}
+					}
+				],
+				"s3": {
+					"content": [
+						{
+							"key": "contents/articles/public-article/02c963c820b57b00b7d3af916cc59915.md",
+							"size": 29,
+							"sha256": "e3c0737162d08cd62b461d3a737b1cb29ca7cb978dfdcb580e97eaca39c91a64",
+							"contentType": "text/markdown; charset=utf-8",
+							"cacheControl": "public, max-age=0, s-maxage=3600",
+							"metadata": {},
+							"text": "# 見出し\n\n本文です。\n"
+						}
+					],
+					"thumbnail": []
+				}
+			}
+		},
+		{
+			"name": "非公開記事を作成する",
+			"operation": "upsert",
+			"authenticated": true,
+			"request": {
+				"slug": "private-article",
+				"body": {
+					"title": "非公開記事",
+					"contentBody": "非公開の本文",
+					"source": "www.kanaru.me",
+					"status": "unpublished",
+					"tags": [
+						"common"
+					],
+					"thumbnailUrl": "/thumbnails/0123456789abcdef0123456789abcdef.webp"
+				}
+			},
+			"response": {
+				"status": 201,
+				"body": {
+					"createdAt": "<time:2>",
+					"pv": 0,
+					"slug": "private-article",
+					"source": "www.kanaru.me",
+					"status": "unpublished",
+					"tags": [
+						"common"
+					],
+					"thumbnailUrl": "/thumbnails/0123456789abcdef0123456789abcdef.webp",
+					"title": "非公開記事",
+					"updatedAt": "<time:2>"
+				},
+				"cacheControl": "private, no-store"
+			},
+			"state": {
+				"dynamodb": [
+					{
+						"content_key": {
+							"S": "articles/private-article/377a648482365cf3c983375d6de09d08.md"
+						},
+						"created_at": {
+							"S": "<time:2>"
+						},
+						"filter_tag": {
+							"S": "#ALL"
+						},
+						"item_type": {
+							"S": "ARTICLE"
+						},
+						"pv": {
+							"N": "0"
+						},
+						"slug": {
+							"S": "private-article"
+						},
+						"source": {
+							"S": "www.kanaru.me"
+						},
+						"status": {
+							"S": "unpublished"
+						},
+						"tags": {
+							"SS": [
+								"common"
+							]
+						},
+						"thumbnail_url": {
+							"S": "/thumbnails/0123456789abcdef0123456789abcdef.webp"
+						},
+						"title": {
+							"S": "非公開記事"
+						},
+						"updated_at": {
+							"S": "<time:2>"
+						}
+					},
+					{
+						"content_key": {
+							"S": "articles/private-article/377a648482365cf3c983375d6de09d08.md"
+						},
+						"created_at": {
+							"S": "<time:2>"
+						},
+						"filter_tag": {
+							"S": "common"
+						},
+						"item_type": {
+							"S": "TAG#common"
+						},
+						"slug": {
+							"S": "private-article"
+						},
+						"source": {
+							"S": "www.kanaru.me"
+						},
+						"status": {
+							"S": "unpublished"
+						},
+						"tags": {
+							"SS": [
+								"common"
+							]
+						},
+						"title": {
+							"S": "非公開記事"
+						},
+						"updated_at": {
+							"S": "<time:2>"
+						}
+					},
+					{
+						"content_key": {
+							"S": "articles/public-article/02c963c820b57b00b7d3af916cc59915.md"
+						},
+						"created_at": {
+							"S": "<time:1>"
+						},
+						"filter_tag": {
+							"S": "#ALL"
+						},
+						"item_type": {
+							"S": "ARTICLE"
+						},
+						"pv": {
+							"N": "0"
+						},
+						"slug": {
+							"S": "public-article"
+						},
+						"source": {
+							"S": "www.kanaru.me"
+						},
+						"status": {
+							"S": "published"
+						},
+						"tags": {
+							"SS": [
+								"common"
+							]
+						},
+						"thumbnail_url": {
+							"S": "/thumbnails/0123456789abcdef0123456789abcdef.webp"
+						},
+						"title": {
+							"S": "公開記事"
+						},
+						"updated_at": {
+							"S": "<time:1>"
+						}
+					},
+					{
+						"content_key": {
+							"S": "articles/public-article/02c963c820b57b00b7d3af916cc59915.md"
+						},
+						"created_at": {
+							"S": "<time:1>"
+						},
+						"filter_tag": {
+							"S": "common"
+						},
+						"item_type": {
+							"S": "TAG#common"
+						},
+						"slug": {
+							"S": "public-article"
+						},
+						"source": {
+							"S": "www.kanaru.me"
+						},
+						"status": {
+							"S": "published"
+						},
+						"tags": {
+							"SS": [
+								"common"
+							]
+						},
+						"title": {
+							"S": "公開記事"
+						},
+						"updated_at": {
+							"S": "<time:1>"
+						}
+					}
+				],
+				"s3": {
+					"content": [
+						{
+							"key": "contents/articles/private-article/377a648482365cf3c983375d6de09d08.md",
+							"size": 18,
+							"sha256": "3799f2946013ec1cf5a59ae52c0d0ed63ce73815cfab60bc7e9a1a36cdc9a880",
+							"contentType": "text/markdown; charset=utf-8",
+							"cacheControl": "public, max-age=0, s-maxage=3600",
+							"metadata": {},
+							"text": "非公開の本文"
+						},
+						{
+							"key": "contents/articles/public-article/02c963c820b57b00b7d3af916cc59915.md",
+							"size": 29,
+							"sha256": "e3c0737162d08cd62b461d3a737b1cb29ca7cb978dfdcb580e97eaca39c91a64",
+							"contentType": "text/markdown; charset=utf-8",
+							"cacheControl": "public, max-age=0, s-maxage=3600",
+							"metadata": {},
+							"text": "# 見出し\n\n本文です。\n"
+						}
+					],
+					"thumbnail": []
+				}
+			}
+		},
+		{
+			"name": "日本語の slug の記事を作成する",
+			"operation": "upsert",
+			"authenticated": true,
+			"request": {
+				"slug": "日本語の記事",
+				"body": {
+					"title": "日本語 slug",
+					"contentBody": "# 見出し\n\n本文です。\n",
+					"source": "www.kanaru.me",
+					"status": "published",
+					"tags": [
+						"common"
+					],
+					"thumbnailUrl": "/thumbnails/0123456789abcdef0123456789abcdef.webp"
+				}
+			},
+			"response": {
+				"status": 201,
+				"body": {
+					"createdAt": "<time:3>",
+					"pv": 0,
+					"slug": "日本語の記事",
+					"source": "www.kanaru.me",
+					"status": "published",
+					"tags": [
+						"common"
+					],
+					"thumbnailUrl": "/thumbnails/0123456789abcdef0123456789abcdef.webp",
+					"title": "日本語 slug",
+					"updatedAt": "<time:3>"
+				},
+				"cacheControl": "private, no-store"
+			},
+			"state": {
+				"dynamodb": [
+					{
+						"content_key": {
+							"S": "articles/private-article/377a648482365cf3c983375d6de09d08.md"
+						},
+						"created_at": {
+							"S": "<time:2>"
+						},
+						"filter_tag": {
+							"S": "#ALL"
+						},
+						"item_type": {
+							"S": "ARTICLE"
+						},
+						"pv": {
+							"N": "0"
+						},
+						"slug": {
+							"S": "private-article"
+						},
+						"source": {
+							"S": "www.kanaru.me"
+						},
+						"status": {
+							"S": "unpublished"
+						},
+						"tags": {
+							"SS": [
+								"common"
+							]
+						},
+						"thumbnail_url": {
+							"S": "/thumbnails/0123456789abcdef0123456789abcdef.webp"
+						},
+						"title": {
+							"S": "非公開記事"
+						},
+						"updated_at": {
+							"S": "<time:2>"
+						}
+					},
+					{
+						"content_key": {
+							"S": "articles/private-article/377a648482365cf3c983375d6de09d08.md"
+						},
+						"created_at": {
+							"S": "<time:2>"
+						},
+						"filter_tag": {
+							"S": "common"
+						},
+						"item_type": {
+							"S": "TAG#common"
+						},
+						"slug": {
+							"S": "private-article"
+						},
+						"source": {
+							"S": "www.kanaru.me"
+						},
+						"status": {
+							"S": "unpublished"
+						},
+						"tags": {
+							"SS": [
+								"common"
+							]
+						},
+						"title": {
+							"S": "非公開記事"
+						},
+						"updated_at": {
+							"S": "<time:2>"
+						}
+					},
+					{
+						"content_key": {
+							"S": "articles/public-article/02c963c820b57b00b7d3af916cc59915.md"
+						},
+						"created_at": {
+							"S": "<time:1>"
+						},
+						"filter_tag": {
+							"S": "#ALL"
+						},
+						"item_type": {
+							"S": "ARTICLE"
+						},
+						"pv": {
+							"N": "0"
+						},
+						"slug": {
+							"S": "public-article"
+						},
+						"source": {
+							"S": "www.kanaru.me"
+						},
+						"status": {
+							"S": "published"
+						},
+						"tags": {
+							"SS": [
+								"common"
+							]
+						},
+						"thumbnail_url": {
+							"S": "/thumbnails/0123456789abcdef0123456789abcdef.webp"
+						},
+						"title": {
+							"S": "公開記事"
+						},
+						"updated_at": {
+							"S": "<time:1>"
+						}
+					},
+					{
+						"content_key": {
+							"S": "articles/public-article/02c963c820b57b00b7d3af916cc59915.md"
+						},
+						"created_at": {
+							"S": "<time:1>"
+						},
+						"filter_tag": {
+							"S": "common"
+						},
+						"item_type": {
+							"S": "TAG#common"
+						},
+						"slug": {
+							"S": "public-article"
+						},
+						"source": {
+							"S": "www.kanaru.me"
+						},
+						"status": {
+							"S": "published"
+						},
+						"tags": {
+							"SS": [
+								"common"
+							]
+						},
+						"title": {
+							"S": "公開記事"
+						},
+						"updated_at": {
+							"S": "<time:1>"
+						}
+					},
+					{
+						"content_key": {
+							"S": "articles/日本語の記事/02c963c820b57b00b7d3af916cc59915.md"
+						},
+						"created_at": {
+							"S": "<time:3>"
+						},
+						"filter_tag": {
+							"S": "#ALL"
+						},
+						"item_type": {
+							"S": "ARTICLE"
+						},
+						"pv": {
+							"N": "0"
+						},
+						"slug": {
+							"S": "日本語の記事"
+						},
+						"source": {
+							"S": "www.kanaru.me"
+						},
+						"status": {
+							"S": "published"
+						},
+						"tags": {
+							"SS": [
+								"common"
+							]
+						},
+						"thumbnail_url": {
+							"S": "/thumbnails/0123456789abcdef0123456789abcdef.webp"
+						},
+						"title": {
+							"S": "日本語 slug"
+						},
+						"updated_at": {
+							"S": "<time:3>"
+						}
+					},
+					{
+						"content_key": {
+							"S": "articles/日本語の記事/02c963c820b57b00b7d3af916cc59915.md"
+						},
+						"created_at": {
+							"S": "<time:3>"
+						},
+						"filter_tag": {
+							"S": "common"
+						},
+						"item_type": {
+							"S": "TAG#common"
+						},
+						"slug": {
+							"S": "日本語の記事"
+						},
+						"source": {
+							"S": "www.kanaru.me"
+						},
+						"status": {
+							"S": "published"
+						},
+						"tags": {
+							"SS": [
+								"common"
+							]
+						},
+						"title": {
+							"S": "日本語 slug"
+						},
+						"updated_at": {
+							"S": "<time:3>"
+						}
+					}
+				],
+				"s3": {
+					"content": [
+						{
+							"key": "contents/articles/private-article/377a648482365cf3c983375d6de09d08.md",
+							"size": 18,
+							"sha256": "3799f2946013ec1cf5a59ae52c0d0ed63ce73815cfab60bc7e9a1a36cdc9a880",
+							"contentType": "text/markdown; charset=utf-8",
+							"cacheControl": "public, max-age=0, s-maxage=3600",
+							"metadata": {},
+							"text": "非公開の本文"
+						},
+						{
+							"key": "contents/articles/public-article/02c963c820b57b00b7d3af916cc59915.md",
+							"size": 29,
+							"sha256": "e3c0737162d08cd62b461d3a737b1cb29ca7cb978dfdcb580e97eaca39c91a64",
+							"contentType": "text/markdown; charset=utf-8",
+							"cacheControl": "public, max-age=0, s-maxage=3600",
+							"metadata": {},
+							"text": "# 見出し\n\n本文です。\n"
+						},
+						{
+							"key": "contents/articles/日本語の記事/02c963c820b57b00b7d3af916cc59915.md",
+							"size": 29,
+							"sha256": "e3c0737162d08cd62b461d3a737b1cb29ca7cb978dfdcb580e97eaca39c91a64",
+							"contentType": "text/markdown; charset=utf-8",
+							"cacheControl": "public, max-age=0, s-maxage=3600",
+							"metadata": {},
+							"text": "# 見出し\n\n本文です。\n"
+						}
+					],
+					"thumbnail": []
+				}
+			}
+		},
+		{
+			"name": "未認証で公開記事を取得する",
+			"operation": "read",
+			"authenticated": false,
+			"request": {
+				"slug": "public-article"
+			},
+			"response": {
+				"status": 200,
+				"body": {
+					"content": "# 見出し\n\n本文です。\n",
+					"createdAt": "<time:1>",
+					"pv": 0,
+					"slug": "public-article",
+					"source": "www.kanaru.me",
+					"status": "published",
+					"tags": [
+						"common"
+					],
+					"thumbnailUrl": "/thumbnails/0123456789abcdef0123456789abcdef.webp",
+					"title": "公開記事",
+					"updatedAt": "<time:1>"
+				},
+				"cacheControl": "public, max-age=0, s-maxage=30, stale-while-revalidate=60"
+			},
+			"state": "unchanged"
+		},
+		{
+			"name": "認証ありで公開記事を取得する",
+			"operation": "read",
+			"authenticated": true,
+			"request": {
+				"slug": "public-article"
+			},
+			"response": {
+				"status": 200,
+				"body": {
+					"content": "# 見出し\n\n本文です。\n",
+					"createdAt": "<time:1>",
+					"pv": 0,
+					"slug": "public-article",
+					"source": "www.kanaru.me",
+					"status": "published",
+					"tags": [
+						"common"
+					],
+					"thumbnailUrl": "/thumbnails/0123456789abcdef0123456789abcdef.webp",
+					"title": "公開記事",
+					"updatedAt": "<time:1>"
+				},
+				"cacheControl": "private, no-store"
+			},
+			"state": "unchanged"
+		},
+		{
+			"name": "未認証で非公開記事を取得すると存在しない場合と同じ 404",
+			"operation": "read",
+			"authenticated": false,
+			"request": {
+				"slug": "private-article"
+			},
+			"response": {
+				"status": 404,
+				"body": {
+					"error": "Article with ID 'private-article' not found"
+				},
+				"cacheControl": "public, max-age=0, s-maxage=30, stale-while-revalidate=60"
+			},
+			"state": "unchanged"
+		},
+		{
+			"name": "認証ありで非公開記事を取得する",
+			"operation": "read",
+			"authenticated": true,
+			"request": {
+				"slug": "private-article"
+			},
+			"response": {
+				"status": 200,
+				"body": {
+					"content": "非公開の本文",
+					"createdAt": "<time:2>",
+					"pv": 0,
+					"slug": "private-article",
+					"source": "www.kanaru.me",
+					"status": "unpublished",
+					"tags": [
+						"common"
+					],
+					"thumbnailUrl": "/thumbnails/0123456789abcdef0123456789abcdef.webp",
+					"title": "非公開記事",
+					"updatedAt": "<time:2>"
+				},
+				"cacheControl": "private, no-store"
+			},
+			"state": "unchanged"
+		},
+		{
+			"name": "未認証で存在しない記事は 404",
+			"operation": "read",
+			"authenticated": false,
+			"request": {
+				"slug": "missing-article"
+			},
+			"response": {
+				"status": 404,
+				"body": {
+					"error": "Article with ID 'missing-article' not found"
+				},
+				"cacheControl": "public, max-age=0, s-maxage=30, stale-while-revalidate=60"
+			},
+			"state": "unchanged"
+		},
+		{
+			"name": "認証ありで存在しない記事は 404",
+			"operation": "read",
+			"authenticated": true,
+			"request": {
+				"slug": "missing-article"
+			},
+			"response": {
+				"status": 404,
+				"body": {
+					"error": "Article with ID 'missing-article' not found"
+				},
+				"cacheControl": "private, no-store"
+			},
+			"state": "unchanged"
+		},
+		{
+			"name": "日本語の slug の記事を取得する",
+			"operation": "read",
+			"authenticated": false,
+			"request": {
+				"slug": "日本語の記事"
+			},
+			"response": {
+				"status": 200,
+				"body": {
+					"content": "# 見出し\n\n本文です。\n",
+					"createdAt": "<time:3>",
+					"pv": 0,
+					"slug": "日本語の記事",
+					"source": "www.kanaru.me",
+					"status": "published",
+					"tags": [
+						"common"
+					],
+					"thumbnailUrl": "/thumbnails/0123456789abcdef0123456789abcdef.webp",
+					"title": "日本語 slug",
+					"updatedAt": "<time:3>"
+				},
+				"cacheControl": "public, max-age=0, s-maxage=30, stale-while-revalidate=60"
+			},
+			"state": "unchanged"
+		},
+		{
+			"name": "slug が 100 バイトちょうどで存在しない場合は 404",
+			"operation": "read",
+			"authenticated": false,
+			"request": {
+				"slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+			},
+			"response": {
+				"status": 404,
+				"body": {
+					"error": "Article with ID 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa' not found"
+				},
+				"cacheControl": "public, max-age=0, s-maxage=30, stale-while-revalidate=60"
+			},
+			"state": "unchanged"
+		},
+		{
+			"name": "未認証で slug が 100 バイトを超えると 422",
+			"operation": "read",
+			"authenticated": false,
+			"request": {
+				"slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+			},
+			"response": {
+				"status": 422,
+				"body": {
+					"error": "slug must be between 1 and 100 characters"
+				},
+				"cacheControl": "public, max-age=0, s-maxage=30, stale-while-revalidate=60"
+			},
+			"state": "unchanged"
+		},
+		{
+			"name": "認証ありで slug が 100 バイトを超えると 422",
+			"operation": "read",
+			"authenticated": true,
+			"request": {
+				"slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+			},
+			"response": {
+				"status": 422,
+				"body": {
+					"error": "slug must be between 1 and 100 characters"
+				},
+				"cacheControl": "private, no-store"
+			},
+			"state": "unchanged"
+		},
+		{
+			"name": "slug の文字数ではなくバイト数で検証する（34 文字 = 102 バイト）",
+			"operation": "read",
+			"authenticated": false,
+			"request": {
+				"slug": "ああああああああああああああああああああああああああああああああああ"
+			},
+			"response": {
+				"status": 422,
+				"body": {
+					"error": "slug must be between 1 and 100 characters"
+				},
+				"cacheControl": "public, max-age=0, s-maxage=30, stale-while-revalidate=60"
+			},
+			"state": "unchanged"
+		}
+	]
+}

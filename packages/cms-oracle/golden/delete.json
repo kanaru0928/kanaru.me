@@ -1,0 +1,848 @@
+{
+	"id": "delete",
+	"description": "削除（本文の全バージョンとタグアイテムを含む）、存在しない記事の 404",
+	"steps": [
+		{
+			"name": "存在しない記事は 404",
+			"operation": "delete",
+			"authenticated": true,
+			"request": {
+				"slug": "missing"
+			},
+			"response": {
+				"status": 404,
+				"body": {
+					"error": "Article with ID 'missing' not found"
+				},
+				"cacheControl": "private, no-store"
+			},
+			"state": "unchanged"
+		},
+		{
+			"name": "slug が 101 バイトは 422",
+			"operation": "delete",
+			"authenticated": true,
+			"request": {
+				"slug": "sssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss"
+			},
+			"response": {
+				"status": 422,
+				"body": {
+					"error": "slug must be between 1 and 100 characters"
+				},
+				"cacheControl": "private, no-store"
+			},
+			"state": "unchanged"
+		},
+		{
+			"name": "削除する記事を作成する",
+			"operation": "upsert",
+			"authenticated": true,
+			"request": {
+				"slug": "target",
+				"body": {
+					"title": "テスト記事",
+					"contentBody": "# 見出し\n\n本文です。\n",
+					"source": "www.kanaru.me",
+					"status": "published",
+					"tags": [
+						"common",
+						"only-target"
+					],
+					"thumbnailUrl": "/thumbnails/0123456789abcdef0123456789abcdef.webp"
+				}
+			},
+			"response": {
+				"status": 201,
+				"body": {
+					"createdAt": "<time:1>",
+					"pv": 0,
+					"slug": "target",
+					"source": "www.kanaru.me",
+					"status": "published",
+					"tags": [
+						"common",
+						"only-target"
+					],
+					"thumbnailUrl": "/thumbnails/0123456789abcdef0123456789abcdef.webp",
+					"title": "テスト記事",
+					"updatedAt": "<time:1>"
+				},
+				"cacheControl": "private, no-store"
+			},
+			"state": {
+				"dynamodb": [
+					{
+						"content_key": {
+							"S": "articles/target/02c963c820b57b00b7d3af916cc59915.md"
+						},
+						"created_at": {
+							"S": "<time:1>"
+						},
+						"filter_tag": {
+							"S": "#ALL"
+						},
+						"item_type": {
+							"S": "ARTICLE"
+						},
+						"pv": {
+							"N": "0"
+						},
+						"slug": {
+							"S": "target"
+						},
+						"source": {
+							"S": "www.kanaru.me"
+						},
+						"status": {
+							"S": "published"
+						},
+						"tags": {
+							"SS": [
+								"common",
+								"only-target"
+							]
+						},
+						"thumbnail_url": {
+							"S": "/thumbnails/0123456789abcdef0123456789abcdef.webp"
+						},
+						"title": {
+							"S": "テスト記事"
+						},
+						"updated_at": {
+							"S": "<time:1>"
+						}
+					},
+					{
+						"content_key": {
+							"S": "articles/target/02c963c820b57b00b7d3af916cc59915.md"
+						},
+						"created_at": {
+							"S": "<time:1>"
+						},
+						"filter_tag": {
+							"S": "common"
+						},
+						"item_type": {
+							"S": "TAG#common"
+						},
+						"slug": {
+							"S": "target"
+						},
+						"source": {
+							"S": "www.kanaru.me"
+						},
+						"status": {
+							"S": "published"
+						},
+						"tags": {
+							"SS": [
+								"common",
+								"only-target"
+							]
+						},
+						"title": {
+							"S": "テスト記事"
+						},
+						"updated_at": {
+							"S": "<time:1>"
+						}
+					},
+					{
+						"content_key": {
+							"S": "articles/target/02c963c820b57b00b7d3af916cc59915.md"
+						},
+						"created_at": {
+							"S": "<time:1>"
+						},
+						"filter_tag": {
+							"S": "only-target"
+						},
+						"item_type": {
+							"S": "TAG#only-target"
+						},
+						"slug": {
+							"S": "target"
+						},
+						"source": {
+							"S": "www.kanaru.me"
+						},
+						"status": {
+							"S": "published"
+						},
+						"tags": {
+							"SS": [
+								"common",
+								"only-target"
+							]
+						},
+						"title": {
+							"S": "テスト記事"
+						},
+						"updated_at": {
+							"S": "<time:1>"
+						}
+					}
+				],
+				"s3": {
+					"content": [
+						{
+							"key": "contents/articles/target/02c963c820b57b00b7d3af916cc59915.md",
+							"size": 29,
+							"sha256": "e3c0737162d08cd62b461d3a737b1cb29ca7cb978dfdcb580e97eaca39c91a64",
+							"contentType": "text/markdown; charset=utf-8",
+							"cacheControl": "public, max-age=0, s-maxage=3600",
+							"metadata": {},
+							"text": "# 見出し\n\n本文です。\n"
+						}
+					],
+					"thumbnail": []
+				}
+			}
+		},
+		{
+			"name": "本文を変えて更新し、本文のオブジェクトを 2 つにする",
+			"operation": "upsert",
+			"authenticated": true,
+			"request": {
+				"slug": "target",
+				"body": {
+					"title": "テスト記事",
+					"contentBody": "更新後の本文",
+					"source": "www.kanaru.me",
+					"status": "published",
+					"tags": [
+						"common",
+						"only-target"
+					],
+					"thumbnailUrl": "/thumbnails/0123456789abcdef0123456789abcdef.webp"
+				}
+			},
+			"response": {
+				"status": 200,
+				"body": {
+					"createdAt": "<time:1>",
+					"pv": 0,
+					"slug": "target",
+					"source": "www.kanaru.me",
+					"status": "published",
+					"tags": [
+						"common",
+						"only-target"
+					],
+					"thumbnailUrl": "/thumbnails/0123456789abcdef0123456789abcdef.webp",
+					"title": "テスト記事",
+					"updatedAt": "<time:2>"
+				},
+				"cacheControl": "private, no-store"
+			},
+			"state": {
+				"dynamodb": [
+					{
+						"content_key": {
+							"S": "articles/target/5b155e353d7d83ce5ea61718cd70b2f3.md"
+						},
+						"created_at": {
+							"S": "<time:1>"
+						},
+						"filter_tag": {
+							"S": "#ALL"
+						},
+						"item_type": {
+							"S": "ARTICLE"
+						},
+						"pv": {
+							"N": "0"
+						},
+						"slug": {
+							"S": "target"
+						},
+						"source": {
+							"S": "www.kanaru.me"
+						},
+						"status": {
+							"S": "published"
+						},
+						"tags": {
+							"SS": [
+								"common",
+								"only-target"
+							]
+						},
+						"thumbnail_url": {
+							"S": "/thumbnails/0123456789abcdef0123456789abcdef.webp"
+						},
+						"title": {
+							"S": "テスト記事"
+						},
+						"updated_at": {
+							"S": "<time:2>"
+						}
+					},
+					{
+						"content_key": {
+							"S": "articles/target/5b155e353d7d83ce5ea61718cd70b2f3.md"
+						},
+						"created_at": {
+							"S": "<time:1>"
+						},
+						"filter_tag": {
+							"S": "common"
+						},
+						"item_type": {
+							"S": "TAG#common"
+						},
+						"slug": {
+							"S": "target"
+						},
+						"source": {
+							"S": "www.kanaru.me"
+						},
+						"status": {
+							"S": "published"
+						},
+						"tags": {
+							"SS": [
+								"common",
+								"only-target"
+							]
+						},
+						"title": {
+							"S": "テスト記事"
+						},
+						"updated_at": {
+							"S": "<time:2>"
+						}
+					},
+					{
+						"content_key": {
+							"S": "articles/target/5b155e353d7d83ce5ea61718cd70b2f3.md"
+						},
+						"created_at": {
+							"S": "<time:1>"
+						},
+						"filter_tag": {
+							"S": "only-target"
+						},
+						"item_type": {
+							"S": "TAG#only-target"
+						},
+						"slug": {
+							"S": "target"
+						},
+						"source": {
+							"S": "www.kanaru.me"
+						},
+						"status": {
+							"S": "published"
+						},
+						"tags": {
+							"SS": [
+								"common",
+								"only-target"
+							]
+						},
+						"title": {
+							"S": "テスト記事"
+						},
+						"updated_at": {
+							"S": "<time:2>"
+						}
+					}
+				],
+				"s3": {
+					"content": [
+						{
+							"key": "contents/articles/target/02c963c820b57b00b7d3af916cc59915.md",
+							"size": 29,
+							"sha256": "e3c0737162d08cd62b461d3a737b1cb29ca7cb978dfdcb580e97eaca39c91a64",
+							"contentType": "text/markdown; charset=utf-8",
+							"cacheControl": "public, max-age=0, s-maxage=3600",
+							"metadata": {},
+							"text": "# 見出し\n\n本文です。\n"
+						},
+						{
+							"key": "contents/articles/target/5b155e353d7d83ce5ea61718cd70b2f3.md",
+							"size": 18,
+							"sha256": "5d324ce69241e29162b91edbe082760b1c04337b925aaa9f6941e426178e8394",
+							"contentType": "text/markdown; charset=utf-8",
+							"cacheControl": "public, max-age=0, s-maxage=3600",
+							"metadata": {},
+							"text": "更新後の本文"
+						}
+					],
+					"thumbnail": []
+				}
+			}
+		},
+		{
+			"name": "残す記事を作成する",
+			"operation": "upsert",
+			"authenticated": true,
+			"request": {
+				"slug": "target-other",
+				"body": {
+					"title": "テスト記事",
+					"contentBody": "# 見出し\n\n本文です。\n",
+					"source": "www.kanaru.me",
+					"status": "published",
+					"tags": [
+						"common"
+					],
+					"thumbnailUrl": "/thumbnails/0123456789abcdef0123456789abcdef.webp"
+				}
+			},
+			"response": {
+				"status": 201,
+				"body": {
+					"createdAt": "<time:3>",
+					"pv": 0,
+					"slug": "target-other",
+					"source": "www.kanaru.me",
+					"status": "published",
+					"tags": [
+						"common"
+					],
+					"thumbnailUrl": "/thumbnails/0123456789abcdef0123456789abcdef.webp",
+					"title": "テスト記事",
+					"updatedAt": "<time:3>"
+				},
+				"cacheControl": "private, no-store"
+			},
+			"state": {
+				"dynamodb": [
+					{
+						"content_key": {
+							"S": "articles/target/5b155e353d7d83ce5ea61718cd70b2f3.md"
+						},
+						"created_at": {
+							"S": "<time:1>"
+						},
+						"filter_tag": {
+							"S": "#ALL"
+						},
+						"item_type": {
+							"S": "ARTICLE"
+						},
+						"pv": {
+							"N": "0"
+						},
+						"slug": {
+							"S": "target"
+						},
+						"source": {
+							"S": "www.kanaru.me"
+						},
+						"status": {
+							"S": "published"
+						},
+						"tags": {
+							"SS": [
+								"common",
+								"only-target"
+							]
+						},
+						"thumbnail_url": {
+							"S": "/thumbnails/0123456789abcdef0123456789abcdef.webp"
+						},
+						"title": {
+							"S": "テスト記事"
+						},
+						"updated_at": {
+							"S": "<time:2>"
+						}
+					},
+					{
+						"content_key": {
+							"S": "articles/target/5b155e353d7d83ce5ea61718cd70b2f3.md"
+						},
+						"created_at": {
+							"S": "<time:1>"
+						},
+						"filter_tag": {
+							"S": "common"
+						},
+						"item_type": {
+							"S": "TAG#common"
+						},
+						"slug": {
+							"S": "target"
+						},
+						"source": {
+							"S": "www.kanaru.me"
+						},
+						"status": {
+							"S": "published"
+						},
+						"tags": {
+							"SS": [
+								"common",
+								"only-target"
+							]
+						},
+						"title": {
+							"S": "テスト記事"
+						},
+						"updated_at": {
+							"S": "<time:2>"
+						}
+					},
+					{
+						"content_key": {
+							"S": "articles/target/5b155e353d7d83ce5ea61718cd70b2f3.md"
+						},
+						"created_at": {
+							"S": "<time:1>"
+						},
+						"filter_tag": {
+							"S": "only-target"
+						},
+						"item_type": {
+							"S": "TAG#only-target"
+						},
+						"slug": {
+							"S": "target"
+						},
+						"source": {
+							"S": "www.kanaru.me"
+						},
+						"status": {
+							"S": "published"
+						},
+						"tags": {
+							"SS": [
+								"common",
+								"only-target"
+							]
+						},
+						"title": {
+							"S": "テスト記事"
+						},
+						"updated_at": {
+							"S": "<time:2>"
+						}
+					},
+					{
+						"content_key": {
+							"S": "articles/target-other/02c963c820b57b00b7d3af916cc59915.md"
+						},
+						"created_at": {
+							"S": "<time:3>"
+						},
+						"filter_tag": {
+							"S": "#ALL"
+						},
+						"item_type": {
+							"S": "ARTICLE"
+						},
+						"pv": {
+							"N": "0"
+						},
+						"slug": {
+							"S": "target-other"
+						},
+						"source": {
+							"S": "www.kanaru.me"
+						},
+						"status": {
+							"S": "published"
+						},
+						"tags": {
+							"SS": [
+								"common"
+							]
+						},
+						"thumbnail_url": {
+							"S": "/thumbnails/0123456789abcdef0123456789abcdef.webp"
+						},
+						"title": {
+							"S": "テスト記事"
+						},
+						"updated_at": {
+							"S": "<time:3>"
+						}
+					},
+					{
+						"content_key": {
+							"S": "articles/target-other/02c963c820b57b00b7d3af916cc59915.md"
+						},
+						"created_at": {
+							"S": "<time:3>"
+						},
+						"filter_tag": {
+							"S": "common"
+						},
+						"item_type": {
+							"S": "TAG#common"
+						},
+						"slug": {
+							"S": "target-other"
+						},
+						"source": {
+							"S": "www.kanaru.me"
+						},
+						"status": {
+							"S": "published"
+						},
+						"tags": {
+							"SS": [
+								"common"
+							]
+						},
+						"title": {
+							"S": "テスト記事"
+						},
+						"updated_at": {
+							"S": "<time:3>"
+						}
+					}
+				],
+				"s3": {
+					"content": [
+						{
+							"key": "contents/articles/target-other/02c963c820b57b00b7d3af916cc59915.md",
+							"size": 29,
+							"sha256": "e3c0737162d08cd62b461d3a737b1cb29ca7cb978dfdcb580e97eaca39c91a64",
+							"contentType": "text/markdown; charset=utf-8",
+							"cacheControl": "public, max-age=0, s-maxage=3600",
+							"metadata": {},
+							"text": "# 見出し\n\n本文です。\n"
+						},
+						{
+							"key": "contents/articles/target/02c963c820b57b00b7d3af916cc59915.md",
+							"size": 29,
+							"sha256": "e3c0737162d08cd62b461d3a737b1cb29ca7cb978dfdcb580e97eaca39c91a64",
+							"contentType": "text/markdown; charset=utf-8",
+							"cacheControl": "public, max-age=0, s-maxage=3600",
+							"metadata": {},
+							"text": "# 見出し\n\n本文です。\n"
+						},
+						{
+							"key": "contents/articles/target/5b155e353d7d83ce5ea61718cd70b2f3.md",
+							"size": 18,
+							"sha256": "5d324ce69241e29162b91edbe082760b1c04337b925aaa9f6941e426178e8394",
+							"contentType": "text/markdown; charset=utf-8",
+							"cacheControl": "public, max-age=0, s-maxage=3600",
+							"metadata": {},
+							"text": "更新後の本文"
+						}
+					],
+					"thumbnail": []
+				}
+			}
+		},
+		{
+			"name": "記事を削除して 200",
+			"operation": "delete",
+			"authenticated": true,
+			"request": {
+				"slug": "target"
+			},
+			"response": {
+				"status": 200,
+				"body": {
+					"message": "article deleted"
+				},
+				"cacheControl": "private, no-store"
+			},
+			"state": {
+				"dynamodb": [
+					{
+						"content_key": {
+							"S": "articles/target-other/02c963c820b57b00b7d3af916cc59915.md"
+						},
+						"created_at": {
+							"S": "<time:3>"
+						},
+						"filter_tag": {
+							"S": "#ALL"
+						},
+						"item_type": {
+							"S": "ARTICLE"
+						},
+						"pv": {
+							"N": "0"
+						},
+						"slug": {
+							"S": "target-other"
+						},
+						"source": {
+							"S": "www.kanaru.me"
+						},
+						"status": {
+							"S": "published"
+						},
+						"tags": {
+							"SS": [
+								"common"
+							]
+						},
+						"thumbnail_url": {
+							"S": "/thumbnails/0123456789abcdef0123456789abcdef.webp"
+						},
+						"title": {
+							"S": "テスト記事"
+						},
+						"updated_at": {
+							"S": "<time:3>"
+						}
+					},
+					{
+						"content_key": {
+							"S": "articles/target-other/02c963c820b57b00b7d3af916cc59915.md"
+						},
+						"created_at": {
+							"S": "<time:3>"
+						},
+						"filter_tag": {
+							"S": "common"
+						},
+						"item_type": {
+							"S": "TAG#common"
+						},
+						"slug": {
+							"S": "target-other"
+						},
+						"source": {
+							"S": "www.kanaru.me"
+						},
+						"status": {
+							"S": "published"
+						},
+						"tags": {
+							"SS": [
+								"common"
+							]
+						},
+						"title": {
+							"S": "テスト記事"
+						},
+						"updated_at": {
+							"S": "<time:3>"
+						}
+					}
+				],
+				"s3": {
+					"content": [
+						{
+							"key": "contents/articles/target-other/02c963c820b57b00b7d3af916cc59915.md",
+							"size": 29,
+							"sha256": "e3c0737162d08cd62b461d3a737b1cb29ca7cb978dfdcb580e97eaca39c91a64",
+							"contentType": "text/markdown; charset=utf-8",
+							"cacheControl": "public, max-age=0, s-maxage=3600",
+							"metadata": {},
+							"text": "# 見出し\n\n本文です。\n"
+						}
+					],
+					"thumbnail": []
+				}
+			}
+		},
+		{
+			"name": "削除した記事は 404",
+			"operation": "read",
+			"authenticated": true,
+			"request": {
+				"slug": "target"
+			},
+			"response": {
+				"status": 404,
+				"body": {
+					"error": "Article with ID 'target' not found"
+				},
+				"cacheControl": "private, no-store"
+			},
+			"state": "unchanged"
+		},
+		{
+			"name": "削除済みの記事は 404",
+			"operation": "delete",
+			"authenticated": true,
+			"request": {
+				"slug": "target"
+			},
+			"response": {
+				"status": 404,
+				"body": {
+					"error": "Article with ID 'target' not found"
+				},
+				"cacheControl": "private, no-store"
+			},
+			"state": "unchanged"
+		},
+		{
+			"name": "一覧には残した記事のみ出る",
+			"operation": "list",
+			"authenticated": false,
+			"request": {
+				"query": {}
+			},
+			"response": {
+				"status": 200,
+				"body": [
+					{
+						"createdAt": "<time:3>",
+						"pv": 0,
+						"slug": "target-other",
+						"source": "www.kanaru.me",
+						"status": "published",
+						"tags": [
+							"common"
+						],
+						"thumbnailUrl": "/thumbnails/0123456789abcdef0123456789abcdef.webp",
+						"title": "テスト記事",
+						"updatedAt": "<time:3>"
+					}
+				],
+				"cacheControl": "public, max-age=0, s-maxage=30, stale-while-revalidate=60"
+			},
+			"state": "unchanged"
+		},
+		{
+			"name": "削除した記事のタグでは見つからない",
+			"operation": "list",
+			"authenticated": false,
+			"request": {
+				"query": {
+					"tag": "only-target"
+				}
+			},
+			"response": {
+				"status": 200,
+				"body": [],
+				"cacheControl": "public, max-age=0, s-maxage=30, stale-while-revalidate=60"
+			},
+			"state": "unchanged"
+		},
+		{
+			"name": "共通のタグでは残した記事のみ出る",
+			"operation": "list",
+			"authenticated": false,
+			"request": {
+				"query": {
+					"tag": "common"
+				}
+			},
+			"response": {
+				"status": 200,
+				"body": [
+					{
+						"createdAt": "<time:3>",
+						"pv": 0,
+						"slug": "target-other",
+						"source": "www.kanaru.me",
+						"status": "published",
+						"tags": [
+							"common"
+						],
+						"thumbnailUrl": "/thumbnails/0123456789abcdef0123456789abcdef.webp",
+						"title": "テスト記事",
+						"updatedAt": "<time:3>"
+					}
+				],
+				"cacheControl": "public, max-age=0, s-maxage=30, stale-while-revalidate=60"
+			},
+			"state": "unchanged"
+		}
+	]
+}
