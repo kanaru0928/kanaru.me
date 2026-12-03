@@ -344,8 +344,9 @@ export class AppStack extends cdk.Stack {
       {
         comment: "Cache policy with short TTL",
         defaultTtl: cdk.Duration.seconds(10),
-        // 記事詳細の .data（/articles/{slug}.data）が Cache-Control で指定する 1 日のキャッシュを有効にする
-        maxTtl: cdk.Duration.days(1),
+        // CloudFront は stale-while-revalidate の期間を Max TTL までに切り詰めるため、
+        // 記事詳細の .data（/articles/{slug}.data）の s-maxage 60 秒 + stale-while-revalidate 1 日が収まるようにする
+        maxTtl: cdk.Duration.days(2),
         minTtl: cdk.Duration.seconds(1),
         cookieBehavior: cloudfront.CacheCookieBehavior.none(),
         headerBehavior: cloudfront.CacheHeaderBehavior.none(),
@@ -379,7 +380,9 @@ export class AppStack extends cdk.Stack {
       {
         comment: "Cache policy for articles",
         defaultTtl: cdk.Duration.seconds(0),
-        maxTtl: cdk.Duration.days(1),
+        // CloudFront は stale-while-revalidate の期間を Max TTL までに切り詰めるため、
+        // 記事詳細の s-maxage 60 秒 + stale-while-revalidate 1 日が収まるようにする
+        maxTtl: cdk.Duration.days(2),
         minTtl: cdk.Duration.seconds(0),
         cookieBehavior: cloudfront.CacheCookieBehavior.none(),
         headerBehavior: cloudfront.CacheHeaderBehavior.none(),
