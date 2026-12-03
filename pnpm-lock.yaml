@@ -58,6 +58,15 @@ importers:
       '@catppuccin/daisyui':
         specifier: ^2.1.1
         version: 2.1.1(tailwindcss@4.3.5)
+      '@kanaru0928/article-renderer':
+        specifier: workspace:*
+        version: link:../../packages/article-renderer
+      '@kanaru0928/cms':
+        specifier: workspace:*
+        version: link:../../packages/cms
+      '@kanaru0928/cms-cli':
+        specifier: workspace:*
+        version: link:../../cms-cli
       '@react-router/dev':
         specifier: ^8.5.3
         version: 8.5.3(react-router@8.5.3(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(supports-color@10.2.2)(typescript@7.0.2)(vite@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(yaml@2.9.1))
@@ -94,18 +103,9 @@ importers:
       '@types/react-dom':
         specifier: ^19.3.0
         version: 19.3.0(@types/react@19.3.3)
-      article-renderer:
-        specifier: workspace:*
-        version: link:../../packages/article-renderer
       clsx:
         specifier: ^2.1.1
         version: 2.1.1
-      cms:
-        specifier: workspace:*
-        version: link:../../packages/cms
-      cms-cli:
-        specifier: workspace:*
-        version: link:../../cms-cli
       cross-env:
         specifier: ^10.1.0
         version: 10.1.0
@@ -221,7 +221,7 @@ importers:
       '@aws-sdk/client-s3':
         specifier: ^3.1164.0
         version: 3.1182.0
-      cms:
+      '@kanaru0928/cms':
         specifier: workspace:*
         version: link:../../packages/cms
     devDependencies:
@@ -398,12 +398,12 @@ importers:
       '@biomejs/biome':
         specifier: 2.6.8
         version: 2.6.8
+      '@kanaru0928/cms':
+        specifier: workspace:*
+        version: link:../cms
       '@types/node':
         specifier: ^22.9.0
         version: 22.20.7
-      cms:
-        specifier: workspace:*
-        version: link:../cms
       typescript:
         specifier: ^5.7.3
         version: 5.9.3

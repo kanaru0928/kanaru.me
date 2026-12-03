@@ -3,7 +3,11 @@
  */
 import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
 import { S3Client } from "@aws-sdk/client-s3";
-import { type CmsOperations, createCms, createOperations } from "cms";
+import {
+	type CmsOperations,
+	createCms,
+	createOperations,
+} from "@kanaru0928/cms";
 import type { OracleEnvironment } from "./environment.ts";
 import type { Target, TargetFactory, TargetResponse } from "./target.ts";
 

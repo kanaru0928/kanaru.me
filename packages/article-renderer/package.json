@@ -1,5 +1,5 @@
 {
-	"name": "article-renderer",
+	"name": "@kanaru0928/article-renderer",
 	"version": "1.0.0",
 	"private": true,
 	"description": "記事本文（MD/MDX）の変換と表示コンポーネント",

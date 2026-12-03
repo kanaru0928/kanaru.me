@@ -1,5 +1,5 @@
+import type { CmsOperations, OperationResponse } from "@kanaru0928/cms";
 import type { APIGatewayProxyEventV2 } from "aws-lambda";
-import type { CmsOperations, OperationResponse } from "cms";
 import { describe, expect, it, vi } from "vitest";
 import {
 	createDeleteArticleHandler,

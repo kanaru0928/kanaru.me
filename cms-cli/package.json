@@ -1,10 +1,12 @@
 {
-	"name": "cms-cli",
+	"name": "@kanaru0928/cms-cli",
 	"version": "1.0.0",
 	"description": "",
 	"type": "module",
 	"main": "cli.ts",
-	"bin": "./dist/cli.js",
+	"bin": {
+		"cms-cli": "./dist/cli.js"
+	},
 	"scripts": {
 		"test": "vitest",
 		"check": "biome check",
