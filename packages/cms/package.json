@@ -1,5 +1,5 @@
 {
-	"name": "cms",
+	"name": "@kanaru0928/cms",
 	"version": "1.0.0",
 	"private": true,
 	"description": "記事の CMS（DynamoDB / S3）",

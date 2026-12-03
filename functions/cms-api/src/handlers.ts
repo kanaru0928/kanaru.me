@@ -5,11 +5,12 @@
  * - パスパラメーターとクエリ文字列は API Gateway が URL デコードしてから渡すため、ここではデコードしない
  * - 想定外のエラーは詳細を返さず 500 にする
  */
+
+import type { CmsOperations, OperationResponse } from "@kanaru0928/cms";
 import type {
 	APIGatewayProxyEventV2,
 	APIGatewayProxyStructuredResultV2,
 } from "aws-lambda";
-import type { CmsOperations, OperationResponse } from "cms";
 
 export type CmsApiHandler = (
 	event: APIGatewayProxyEventV2,

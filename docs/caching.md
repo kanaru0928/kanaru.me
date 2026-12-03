@@ -114,7 +114,7 @@ flowchart TD
 
 ### 記事ページ (`/articles`、`/articles/{slug}` と各 `.data`)
 
-Web の SSR は `cms` ライブラリ（`packages/cms`）で DynamoDB と S3 を直接読み、`article-renderer`（`packages/article-renderer`）で本文を HTML に変換する。CMS API と CloudFront は経由しない。
+Web の SSR は `@kanaru0928/cms` ライブラリ（`packages/cms`）で DynamoDB と S3 を直接読み、`@kanaru0928/article-renderer`（`packages/article-renderer`）で本文を HTML に変換する。CMS API と CloudFront は経由しない。
 
 記事の詳細（`apps/web/app/routes/articles.$slug.tsx`）の loader は、`apps/web/app/lib/cache-control.ts` の `ARTICLE_CACHE_CONTROL`（`public, max-age=0, s-maxage=60, stale-while-revalidate=86400`）を返す。
 
