@@ -1,6 +1,6 @@
-import { ArticleBody, ArticleMeta } from "article-renderer";
-import { renderArticle } from "article-renderer/server";
-import { CmsNotFoundError, CmsValidationError } from "cms";
+import { ArticleBody, ArticleMeta } from "@kanaru0928/article-renderer";
+import { renderArticle } from "@kanaru0928/article-renderer/server";
+import { CmsNotFoundError, CmsValidationError } from "@kanaru0928/cms";
 import { data } from "react-router";
 import { ARTICLE_CACHE_CONTROL } from "~/lib/cache-control";
 import { cms } from "~/lib/cms.server";

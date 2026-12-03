@@ -1,16 +1,19 @@
-# cms-cli
+# @kanaru0928/cms-cli
 
-API ディレクトリ以下にある API をコマンドライン経由で実行する CLI ツール。
+記事管理 API（`functions/cms-api`）をコマンドライン経由で実行する CLI ツール。
 
 ## 目的
 
-記事管理 API（cms）をコマンドラインから操作し、記事の投稿・取得・同期を行う。
+- 記事管理 API をコマンドラインから操作し、記事の投稿・取得・同期を行う
+- 手元の記事ファイル（.md / .mdx）を、サイトと同じ見た目でプレビューする
 
 ## 技術スタック
 
 - **CLI フレームワーク**: Commander.js
 - **テストフレームワーク**: Vitest
 - **サムネイル生成**: Puppeteer、sharp
+- **プレビュー**: Vite、`@kanaru0928/article-renderer`（バンドルに同梱）
+- **ビルド**: rolldown
 
 ## 前提条件
 
@@ -19,9 +22,20 @@ API ディレクトリ以下にある API をコマンドライン経由で実�
 
 ## インストール
 
-```bash
-pnpm install
+GitHub Packages で公開する。利用側のリポジトリに `.npmrc` を置き、`@kanaru0928` スコープのレジストリと認証を設定する。
+
+```ini
+@kanaru0928:registry=https://npm.pkg.github.com
+//npm.pkg.github.com/:_authToken=${GITHUB_TOKEN}
 ```
+
+`GITHUB_TOKEN` には `read:packages` スコープを付けた classic の Personal Access Token を設定する（GitHub Packages の npm レジストリは fine-grained token に対応していない）。
+
+```bash
+pnpm add -D @kanaru0928/cms-cli
+```
+
+pnpm 10 以降は依存のビルドスクリプトを既定で実行しないため、`post` / `upload-image`（サムネイル生成）を使う場合は `pnpm approve-builds` で `puppeteer` と `sharp` を許可する。`preview` だけなら不要。
 
 ## 基本的な使い方
 
@@ -29,13 +43,26 @@ pnpm install
 
 `.env.example` を参考に、カレントディレクトリの `.env` またはシェルの環境変数で以下を設定する。
 
-- `API_BASE_URL` - API のベース URL
+- `API_BASE_URL` - 記事管理 API（API Gateway HTTP API）のベース URL。`/api` などのプレフィックスは付けない（例: `https://xxxx.execute-api.ap-northeast-1.amazonaws.com`）
 - `COGNITO_DOMAIN` - Cognito ドメインの URL（AppStack の出力 `CognitoDomainUrl`）
 - `COGNITO_CLIENT_ID` - CLI 用 App Client の ID（AppStack の出力 `CmsCliClientId`）
 
 ### 認証
 
-API を呼び出すコマンドは、実行時にブラウザで Cognito にログインする（Authorization Code + PKCE）。ブラウザが開かない場合は、ターミナルに表示された URL を開く。
+API を呼び出すコマンドは、実行時にブラウザで Cognito にログインする（Authorization Code + PKCE）。ブラウザが開かない場合は、ターミナルに表示された URL を開く。取得したアクセストークンは `Authorization: Bearer <token>` ヘッダーで API に送る。
+
+`preview` は API を呼び出さないため、環境変数とログインは不要。
+
+## API
+
+| コマンド                | 呼び出す API                                                                                  |
+| ----------------------- | --------------------------------------------------------------------------------------------- |
+| `list` / `sync`         | `GET /articles?status=published` と `GET /articles?status=unpublished`（それぞれ最大 100 件） |
+| `sync`                  | `GET /articles/{slug}` で取得した `contentUrl`（事前署名 URL）から本文を取得                  |
+| `post`                  | `PUT /articles/{slug}`                                                                        |
+| `post` / `upload-image` | `POST /thumbnails/upload-url` で発行した事前署名 URL に画像を PUT                             |
+
+一覧は `status` を省略すると公開記事のみを返すため、公開・非公開を明示して取得し結合する。
 
 ## コマンド
 
@@ -91,6 +118,7 @@ cms-cli post <file> [options]
 3. frontmatter が存在しない場合、オプションからメタデータを取得
 4. frontmatter に `thumbnailUrl` がない場合、タイトルとタグを入れた OGP 画像（1200x630）を Puppeteer で生成し、WebP に変換してアップロード
 5. コンテンツは frontmatter を含めてそのまま投稿（削除不要）。`source` は `kanaru.me` 固定
+6. frontmatter に `createdAt`（RFC3339）がある場合は作成日時として送る。省略した場合、新規作成時は現在時刻、更新時は既存の値のまま
 
 #### 使用例
 
@@ -111,6 +139,7 @@ title: 記事タイトル
 tags: [tech, javascript, aws]
 published: true
 thumbnailUrl: /thumbnails/xxxx.webp
+createdAt: 2025-12-01T00:00:00+09:00
 ---
 
 記事の本文...
@@ -137,7 +166,7 @@ cms-cli sync <directory>
 
 #### 動作
 
-1. API から全記事（最大 100 件）を取得
+1. API から全記事（公開・非公開それぞれ最大 100 件）を取得
 2. 指定されたディレクトリに記事をファイルとして保存
 3. ファイルが既に存在する場合、更新日を比較して新しい方を優先
 4. 以下の情報を標準出力:
@@ -173,11 +202,61 @@ Summary:
 
 ### upload-image - 画像のアップロード
 
-画像を WebP に変換し、API が発行した署名付き URL へアップロードする。アップロード後の URL を標準出力に出力する。
+画像を WebP に変換し、API が発行した署名付き URL へアップロードする。アップロード後の配信パス（例: `/thumbnails/xxxx.webp`）を標準出力に出力する。画像はサイトのドメインから配信されるため、API のベース URL は付けない。
 
 ```bash
 cms-cli upload-image <file> [--max-size <number>] [--quality <number>]
 ```
+
+### preview - 記事のプレビュー
+
+カレントディレクトリの `articles/` 直下にある記事ファイル（.md / .mdx）を、サイトと同じ見た目でプレビューする。Vite の開発サーバーを内部で起動するため、利用側で Vite の設定は不要（カレントディレクトリの `vite.config.*` は読み込まない）。
+
+```bash
+cms-cli preview [--dir <directory>] [--port <number>]
+```
+
+#### オプション
+
+- `--dir <directory>` - 記事ファイルのディレクトリ（デフォルト: `articles`）
+- `--port <number>` - ポート番号（デフォルト: 5173）
+
+#### 動作
+
+- `/` に記事一覧、`/articles/<slug>` に記事を表示する
+- タイトル・タグ・slug・作成日は frontmatter から読む（`post` と同じ解釈）。slug がなければファイル名、作成日がなければファイルの更新日時を使う。更新日はファイルの更新日時、閲覧数は 0
+- 本文は `@kanaru0928/article-renderer` で変換する（リンクカードの OGP も取得する）
+- 記事を編集すると、ページを再読み込みせずに本文が更新される（HMR）。記事の追加・削除も一覧に反映される
+- フォントはシステムフォントで表示する
+- slug が重複している場合は警告し、ファイル名順で最初の記事を表示する
+
+#### 使用例
+
+```bash
+# package.json の scripts から実行する例
+pnpm cms-cli preview
+```
+
+### Vite プラグイン
+
+プレビューは Vite プラグインとしても使える。自分の `vite.config.ts` に組み込む場合は `@kanaru0928/cms-cli/vite` の `cmsPreview` を使う。Tailwind CSS のプラグインも含むため、別途追加しない。プレビューは `/` と `/articles/*` で表示する。
+
+```ts
+import { cmsPreview } from "@kanaru0928/cms-cli/vite";
+import { defineConfig } from "vite";
+
+export default defineConfig({
+	appType: "custom",
+	plugins: [cmsPreview({ articlesDir: "articles" })],
+});
+```
+
+#### 仕組み
+
+- 記事ファイルを、`renderArticle` で変換した HTML・island の名前・メタデータを export する JS モジュールに変換する
+- 記事一覧は仮想モジュール（`virtual:cms-preview/articles`）で、記事モジュールを動的 import する
+- 各モジュールは自身を HMR で受け入れ、新しい内容をイベントでクライアントに渡す。クライアントは `ArticleBody` の HTML を差し替え、island を再ハイドレートする
+- クライアント（React を含む）はビルド済みのファイルを配信するため、利用側の Vite で依存を解決・事前バンドルしない
 
 ## 開発
 
@@ -189,6 +268,13 @@ pnpm test
 
 ### ビルド
 
+`@kanaru0928/article-renderer` をバンドルに含めるため、先にビルドしておく。
+
 ```bash
+pnpm --filter @kanaru0928/article-renderer run build
 pnpm build
 ```
+
+### 公開
+
+`publishConfig.registry` で GitHub Packages（`https://npm.pkg.github.com`）に公開する。`write:packages` スコープの classic token を `.npmrc` に設定し、ビルド後に `pnpm publish` を実行する。

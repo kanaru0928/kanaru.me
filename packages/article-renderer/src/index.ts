@@ -10,6 +10,10 @@ export {
 	type ArticleCardProps,
 } from "./components/ArticleCard.tsx";
 export {
+	ArticleLayout,
+	type ArticleLayoutProps,
+} from "./components/ArticleLayout.tsx";
+export {
 	ArticleMeta,
 	type ArticleMetaProps,
 } from "./components/ArticleMeta.tsx";

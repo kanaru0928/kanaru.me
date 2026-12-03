@@ -42,7 +42,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Build packages
-        run: pnpm --filter cms --filter article-renderer run build
+        run: pnpm --filter @kanaru0928/cms --filter @kanaru0928/article-renderer run build
 
       - name: Build web app
         run: cd apps/web && pnpm build

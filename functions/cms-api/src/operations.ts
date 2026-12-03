@@ -1,6 +1,10 @@
 import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
 import { S3Client } from "@aws-sdk/client-s3";
-import { type CmsOperations, createCms, createOperations } from "cms";
+import {
+	type CmsOperations,
+	createCms,
+	createOperations,
+} from "@kanaru0928/cms";
 
 function getRequiredEnv(name: string): string {
 	const value = process.env[name];

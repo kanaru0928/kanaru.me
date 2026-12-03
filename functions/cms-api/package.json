@@ -1,5 +1,5 @@
 {
-	"name": "cms-api",
+	"name": "@kanaru0928/cms-api",
 	"version": "1.0.0",
 	"private": true,
 	"description": "cms-cli 向けの記事 API（API Gateway HTTP API の Lambda ハンドラー）",
@@ -16,7 +16,7 @@
 	"dependencies": {
 		"@aws-sdk/client-dynamodb": "^3.1164.0",
 		"@aws-sdk/client-s3": "^3.1164.0",
-		"cms": "workspace:*"
+		"@kanaru0928/cms": "workspace:*"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "2.6.8",

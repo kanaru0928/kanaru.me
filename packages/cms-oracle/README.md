@@ -19,17 +19,17 @@ export PATH=/usr/local/go/bin:$PATH GOEXPERIMENT=jsonv2 GOTOOLCHAIN=go1.26.3
 cd cms && podman compose up -d && cd ..
 
 # Go 実装に対して実行し、golden/ を書き直す
-pnpm --filter cms-oracle record
+pnpm --filter @kanaru0928/cms-oracle record
 
 # ターゲット（既定は go）に対して実行し、golden/ と比較する
-pnpm --filter cms-oracle verify
+pnpm --filter @kanaru0928/cms-oracle verify
 
 # TS 実装（packages/cms）に対して実行する（TS 専用のシナリオも実行する）
-pnpm --filter cms build
-CMS_ORACLE_TARGET=ts pnpm --filter cms-oracle verify
+pnpm --filter @kanaru0928/cms build
+CMS_ORACLE_TARGET=ts pnpm --filter @kanaru0928/cms-oracle verify
 
 # cms-api（functions/cms-api）の Lambda ハンドラーに対して実行する（認証ありの操作のみハンドラー経由）
-CMS_ORACLE_TARGET=lambda pnpm --filter cms-oracle verify
+CMS_ORACLE_TARGET=lambda pnpm --filter @kanaru0928/cms-oracle verify
 
 # 後片付け
 cd cms && podman compose down
@@ -37,7 +37,7 @@ cd cms && podman compose down
 
 - Go 実装（`cmd/api`）はビルドして 3000 番で起動し、終了時に停止する。
 - ターゲットは環境変数 `CMS_ORACLE_TARGET` で選ぶ（`src/targets.ts`）。
-- Biome は `pnpm --filter cms-oracle run ci` で実行する（`pnpm ci` は pnpm の組み込みコマンドになるため `run` を付ける）。
+- Biome は `pnpm --filter @kanaru0928/cms-oracle run ci` で実行する（`pnpm ci` は pnpm の組み込みコマンドになるため `run` を付ける）。
 
 ## 構成
 
