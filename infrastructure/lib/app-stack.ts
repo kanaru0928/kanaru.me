@@ -8,13 +8,13 @@ import * as cloudfront from "aws-cdk-lib/aws-cloudfront";
 import * as origins from "aws-cdk-lib/aws-cloudfront-origins";
 import * as cognito from "aws-cdk-lib/aws-cognito";
 import * as dynamodb from "aws-cdk-lib/aws-dynamodb";
-import * as events from "aws-cdk-lib/aws-events";
-import * as targets from "aws-cdk-lib/aws-events-targets";
 import * as iam from "aws-cdk-lib/aws-iam";
 import * as lambda from "aws-cdk-lib/aws-lambda";
 import * as s3 from "aws-cdk-lib/aws-s3";
 
 const CMS_CONTENT_PREFIX = "contents";
+// Lambda Web Functions の Node.js 26 ランタイム（aws-cdk-lib 2.278.0 には WebFunctionRuntime の定数がまだないため名前で指定する）
+const WEB_FUNCTION_RUNTIME = lambda.WebFunctionRuntime.of("nodejs26.x");
 // CloudFront Functions から参照するため、markdown-router.js と値を揃える
 const WEB_ORIGIN_ID = "web";
 // cms-cli のログイン時に待ち受けるコールバック URL と揃える
@@ -54,18 +54,14 @@ export class AppStack extends cdk.Stack {
   private readonly apiCertificateArn?: string;
 
   private assetBucket: s3.Bucket;
-  private webFunction: lambda.Function;
-  private functionUrl: lambda.FunctionUrl;
+  private webFunction: lambda.WebFunction;
   private userPool: cognito.UserPool;
   private cmsCliClient: cognito.UserPoolClient;
   private cmsTable: dynamodb.TableV2;
   private cmsBucket: s3.Bucket;
   private thumbnailBucket: s3.Bucket;
-  private cmsFunction: lambda.Function;
-  private cmsFunctionUrl: lambda.FunctionUrl;
   private cmsApiFunctions: CmsApiFunctions;
   private distribution: cloudfront.Distribution;
-  private warmerFunction: lambda.Function;
 
   constructor(scope: cdk.App, id: string, props?: Props) {
     super(scope, id, props);
@@ -85,24 +81,17 @@ export class AppStack extends cdk.Stack {
 
     this.assetBucket = this.createAssetBucket();
 
-    this.webFunction = this.createLambda();
-    this.functionUrl = this.createFunctionUrl();
-
     this.userPool = this.createUserPool();
 
     this.cmsTable = this.createCmsTable();
     this.cmsBucket = this.createCmsBucket();
     this.thumbnailBucket = this.createThumbnailBucket();
-    this.cmsFunction = this.createCmsFunction();
-    this.cmsFunctionUrl = this.createCmsFunctionUrl();
-    this.grantWebFunctionCmsAccess();
+
+    this.webFunction = this.createWebFunction();
     this.cmsApiFunctions = this.createCmsApiFunctions();
     this.createCmsApi();
 
     this.distribution = this.createDistribution();
-
-    this.warmerFunction = this.createWarmerFunction();
-    this.createWarmerEventBridge();
     this.grantOACAccess();
   }
 
@@ -112,30 +101,6 @@ export class AppStack extends cdk.Stack {
       removalPolicy: cdk.RemovalPolicy.DESTROY,
       autoDeleteObjects: true,
     });
-  }
-
-  private createLambda() {
-    const lambdaFunction = new lambda.Function(this, "KanarumeWebFunction", {
-      runtime: lambda.Runtime.NODEJS_22_X,
-      handler: "index.handler",
-      code: lambda.Code.fromAsset("../apps/web/deploy.zip"),
-      timeout: cdk.Duration.minutes(3),
-      memorySize: 1024,
-      architecture: lambda.Architecture.ARM_64,
-      environment: {
-        GITHUB_TOKEN: this.githubToken,
-      },
-    });
-
-    return lambdaFunction;
-  }
-
-  private createFunctionUrl() {
-    const functionUrl = this.webFunction.addFunctionUrl({
-      authType: lambda.FunctionUrlAuthType.AWS_IAM,
-    });
-
-    return functionUrl;
   }
 
   private createUserPool() {
@@ -256,72 +221,40 @@ export class AppStack extends cdk.Stack {
     });
   }
 
-  private createCmsFunction() {
-    const cmsFunction = new lambda.Function(this, "CmsFunction", {
-      runtime: lambda.Runtime.PROVIDED_AL2023,
-      handler: "bootstrap",
-      code: lambda.Code.fromAsset("../cms/dist"),
-      layers: [
-        lambda.LayerVersion.fromLayerVersionArn(
-          this,
-          "LambdaWebAdapterLayer",
-          `arn:aws:lambda:${this.region}:753240598075:layer:LambdaAdapterLayerArm64:30`,
-        ),
-      ],
+  private createWebFunction() {
+    // web（apps/web/server.js）の HTTP サーバーをそのまま動かす。メモリ（2 GB）とアーキテクチャ（Arm64）は固定で指定できない
+    const webFunction = new lambda.WebFunction(this, "KanarumeWebFunction", {
+      runtime: WEB_FUNCTION_RUNTIME,
+      code: lambda.WebFunctionCode.fromAssetToManagedBucket(
+        "../apps/web/deploy.zip",
+      ),
+      // 既定の index.js ではなく server.js を起動する
+      entryPoint: "server.js",
+      timeout: cdk.Duration.minutes(3),
+      // CloudFront の OAC で署名したリクエストのみを受け付ける
+      defaultEndpointAuth: lambda.WebFunctionAuthType.IAM_AUTH,
+      // Web は cms ライブラリで公開記事を直接読み取るため、cms-api と同じテーブル・バケットを指定する
       environment: {
-        // Lambda Web Adapter の転送先のため、cmd/api が待ち受けるポートと揃える
-        PORT: "3000",
-        JWKS_URL: `https://cognito-idp.${this.region}.amazonaws.com/${this.userPool.userPoolId}/.well-known/jwks.json`,
-        S3_BUCKET_NAME: this.cmsBucket.bucketName,
-        S3_PREFIX: `${CMS_CONTENT_PREFIX}/`,
-        DYNAMODB_TABLE_NAME: this.cmsTable.tableName,
-        THUMBNAIL_S3_BUCKET_NAME: this.thumbnailBucket.bucketName,
+        GITHUB_TOKEN: this.githubToken,
+        CMS_TABLE_NAME: this.cmsTable.tableName,
+        CMS_CONTENT_BUCKET: this.cmsBucket.bucketName,
+        CMS_CONTENT_PREFIX: `${CMS_CONTENT_PREFIX}/`,
+        CMS_THUMBNAIL_BUCKET: this.thumbnailBucket.bucketName,
       },
-      timeout: cdk.Duration.seconds(30),
-      memorySize: 256,
-      architecture: lambda.Architecture.ARM_64,
     });
 
-    this.cmsTable.grantReadWriteData(cmsFunction);
-    this.cmsBucket.grantReadWrite(cmsFunction);
-    // 署名付き URL でのアップロードは cms の権限で実行される
-    this.thumbnailBucket.grantPut(cmsFunction);
+    this.cmsTable.grantReadData(webFunction);
+    this.cmsBucket.grantRead(webFunction);
 
-    return cmsFunction;
-  }
-
-  private createCmsFunctionUrl() {
-    return this.cmsFunction.addFunctionUrl({
-      authType: lambda.FunctionUrlAuthType.AWS_IAM,
-    });
-  }
-
-  private grantWebFunctionCmsAccess() {
-    // Web は cms ライブラリで公開記事を直接読み取るため、cms Lambda と同じテーブル・バケットを指定する
-    this.webFunction.addEnvironment("CMS_TABLE_NAME", this.cmsTable.tableName);
-    this.webFunction.addEnvironment(
-      "CMS_CONTENT_BUCKET",
-      this.cmsBucket.bucketName,
-    );
-    this.webFunction.addEnvironment(
-      "CMS_CONTENT_PREFIX",
-      `${CMS_CONTENT_PREFIX}/`,
-    );
-    this.webFunction.addEnvironment(
-      "CMS_THUMBNAIL_BUCKET",
-      this.thumbnailBucket.bucketName,
-    );
-
-    this.cmsTable.grantReadData(this.webFunction);
-    this.cmsBucket.grantRead(this.webFunction);
+    return webFunction;
   }
 
   private createCmsApiFunction(id: string, operation: string) {
     return new lambda.Function(this, id, {
-      runtime: lambda.Runtime.NODEJS_24_X,
+      runtime: lambda.Runtime.NODEJS_26_X,
       handler: "index.handler",
       code: lambda.Code.fromAsset(`../functions/cms-api/dist/${operation}`),
-      // apps/web の cms.server.ts と同じ環境変数で、cms Lambda と同じテーブル・バケットを指定する
+      // apps/web の cms.server.ts と同じ環境変数で、Web と同じテーブル・バケットを指定する
       environment: {
         CMS_TABLE_NAME: this.cmsTable.tableName,
         CMS_CONTENT_BUCKET: this.cmsBucket.bucketName,
@@ -494,18 +427,18 @@ export class AppStack extends cdk.Stack {
   }
 
   private createDistribution() {
-    // Lambda Function URL用のOAC作成
+    // Lambda Web Function 用の OAC（オリジンタイプは Function URL と同じ lambda。Web Function は always-amz-auth のみ対応）
     const lambdaOac = new cloudfront.FunctionUrlOriginAccessControl(
       this,
       "LambdaOAC",
       {
-        signing: cloudfront.Signing.SIGV4_ALWAYS,
+        signing: cloudfront.Signing.SIGV4_ALWAYS_AMZ_AUTH,
       },
     );
 
-    // Lambda Function URL用のOrigin設定
-    const webFunctionUrlOrigin = new origins.HttpOrigin(
-      cdk.Fn.select(2, cdk.Fn.split("/", this.functionUrl.url)),
+    // Lambda Web Function のエンドポイントをオリジンにする
+    const webFunctionOrigin = new origins.HttpOrigin(
+      this.webFunction.endpoint.domainName,
       {
         originId: WEB_ORIGIN_ID,
         protocolPolicy: cloudfront.OriginProtocolPolicy.HTTPS_ONLY,
@@ -516,14 +449,6 @@ export class AppStack extends cdk.Stack {
     // S3用のOrigin設定（OACで自動的にバケットポリシー設定）
     const s3Origin = origins.S3BucketOrigin.withOriginAccessControl(
       this.assetBucket,
-    );
-
-    const cmsFunctionUrlOrigin = new origins.HttpOrigin(
-      cdk.Fn.select(2, cdk.Fn.split("/", this.cmsFunctionUrl.url)),
-      {
-        protocolPolicy: cloudfront.OriginProtocolPolicy.HTTPS_ONLY,
-        originAccessControlId: lambdaOac.originAccessControlId,
-      },
     );
 
     const cmsContentOrigin = origins.S3BucketOrigin.withOriginAccessControl(
@@ -562,24 +487,6 @@ export class AppStack extends cdk.Stack {
       },
     );
 
-    const cmsApiCachePolicy = new cloudfront.CachePolicy(
-      this,
-      "CmsApiCachePolicy",
-      {
-        comment: "Cache policy for CMS API",
-        defaultTtl: cdk.Duration.seconds(0),
-        maxTtl: cdk.Duration.days(1),
-        minTtl: cdk.Duration.seconds(0),
-        cookieBehavior: cloudfront.CacheCookieBehavior.none(),
-        // 認証ヘッダーをオリジンに転送するため、キャッシュキーに含める
-        headerBehavior:
-          cloudfront.CacheHeaderBehavior.allowList("KCMS-Authorization"),
-        queryStringBehavior: cloudfront.CacheQueryStringBehavior.all(),
-        enableAcceptEncodingBrotli: true,
-        enableAcceptEncodingGzip: true,
-      },
-    );
-
     const articleCachePolicy = new cloudfront.CachePolicy(
       this,
       "ArticleCachePolicy",
@@ -608,7 +515,7 @@ export class AppStack extends cdk.Stack {
     // CloudFront Distribution作成
     const distribution = new cloudfront.Distribution(this, "Distribution", {
       defaultBehavior: {
-        origin: webFunctionUrlOrigin,
+        origin: webFunctionOrigin,
         viewerProtocolPolicy: cloudfront.ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
         cachePolicy: shortCachePolicy,
         originRequestPolicy:
@@ -624,19 +531,10 @@ export class AppStack extends cdk.Stack {
           allowedMethods: cloudfront.AllowedMethods.ALLOW_GET_HEAD_OPTIONS,
         },
         "/*.data": {
-          origin: webFunctionUrlOrigin,
+          origin: webFunctionOrigin,
           viewerProtocolPolicy:
             cloudfront.ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
           cachePolicy: shortCachePolicy,
-          originRequestPolicy:
-            cloudfront.OriginRequestPolicy.ALL_VIEWER_EXCEPT_HOST_HEADER,
-          allowedMethods: cloudfront.AllowedMethods.ALLOW_ALL,
-        },
-        "/api/*": {
-          origin: cmsFunctionUrlOrigin,
-          viewerProtocolPolicy:
-            cloudfront.ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
-          cachePolicy: cmsApiCachePolicy,
           originRequestPolicy:
             cloudfront.OriginRequestPolicy.ALL_VIEWER_EXCEPT_HOST_HEADER,
           allowedMethods: cloudfront.AllowedMethods.ALLOW_ALL,
@@ -664,7 +562,7 @@ export class AppStack extends cdk.Stack {
           ],
         },
         "/articles/*": {
-          origin: webFunctionUrlOrigin,
+          origin: webFunctionOrigin,
           viewerProtocolPolicy:
             cloudfront.ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
           cachePolicy: articleCachePolicy,
@@ -688,50 +586,14 @@ export class AppStack extends cdk.Stack {
     return distribution;
   }
 
-  private createWarmerEventBridge() {
-    // 5分ごとにトリガーするEventBridge Ruleを作成
-    const rule = new events.Rule(this, "KanarumeWarmerScheduleRule", {
-      schedule: events.Schedule.rate(cdk.Duration.minutes(3)),
-      description: "Trigger warmer function every 3 minutes",
-    });
-
-    // Warmer関数をターゲットとして追加
-    rule.addTarget(new targets.LambdaFunction(this.warmerFunction));
-
-    return rule;
-  }
-
-  private createWarmerFunction() {
-    const warmerFunction = new lambda.Function(this, "KanarumeWarmerFunction", {
-      runtime: lambda.Runtime.NODEJS_22_X,
-      handler: "index.handler",
-      code: lambda.Code.fromAsset("../functions/warmer"),
-      environment: {
-        FUNCTION_NAMES: [this.webFunction.functionName].join(","),
-      },
-      timeout: cdk.Duration.seconds(30),
-      architecture: lambda.Architecture.ARM_64,
-    });
-
-    this.webFunction.grantInvoke(warmerFunction);
-
-    return warmerFunction;
-  }
-
   private grantOACAccess() {
-    // Lambda Function への OAC アクセス許可
-    this.webFunction.addPermission("CloudFrontWebInvokePermission", {
-      principal: new iam.ServicePrincipal("cloudfront.amazonaws.com"),
-      action: "lambda:InvokeFunctionUrl",
-      functionUrlAuthType: lambda.FunctionUrlAuthType.AWS_IAM,
-      sourceArn: this.distribution.distributionArn,
-    });
-
-    this.cmsFunction.addPermission("CloudFrontCmsInvokePermission", {
-      principal: new iam.ServicePrincipal("cloudfront.amazonaws.com"),
-      action: "lambda:InvokeFunctionUrl",
-      functionUrlAuthType: lambda.FunctionUrlAuthType.AWS_IAM,
-      sourceArn: this.distribution.distributionArn,
-    });
+    // CloudFront の OAC からのみ Web Function のエンドポイントを呼び出せるようにする
+    this.webFunction.endpoint.grants.invoke(
+      new iam.ServicePrincipal("cloudfront.amazonaws.com", {
+        conditions: {
+          ArnLike: { "aws:SourceArn": this.distribution.distributionArn },
+        },
+      }),
+    );
   }
 }

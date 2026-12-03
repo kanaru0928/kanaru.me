@@ -1,5 +1,5 @@
 /**
- * オラクルが使うローカル環境（cms/compose.yaml の dynamodb-local と garage）の設定
+ * オラクルが使うローカル環境（compose.yaml の dynamodb-local と garage）の設定
  */
 
 export interface OracleEnvironment {
@@ -34,7 +34,7 @@ export const oracleEnvironment: OracleEnvironment = {
 	thumbnailBucket: "cms-oracle-thumbnail",
 };
 
-/** garage の管理 API（cms/garage.toml の admin） */
+/** garage の管理 API（garage.toml の admin） */
 export const garageAdmin = {
 	endpoint: "http://localhost:3903",
 	token: "YfDRcauVk/YeWML/MdEptdBG7dWL/hRVT6XpQr0YEs0=",
