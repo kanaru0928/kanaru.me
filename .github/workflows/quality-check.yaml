@@ -54,5 +54,10 @@ jobs:
         run: pnpm --filter @kanaru0928/cms --filter @kanaru0928/article-renderer run build
       - name: Type check (cms-api)
         run: pnpm --filter @kanaru0928/cms-api run typecheck
+      - name: Type check, test and build (cms-cli)
+        run: |
+          pnpm --filter @kanaru0928/cms-cli run typecheck
+          pnpm --filter @kanaru0928/cms-cli exec vitest run
+          pnpm --filter @kanaru0928/cms-cli run build
       - name: Build
         run: cd apps/web && pnpm run build

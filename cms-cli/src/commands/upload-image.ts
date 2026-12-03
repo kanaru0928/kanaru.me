@@ -18,7 +18,6 @@ export interface UploadImageCommandOptions {
 export async function uploadImageCommand(
 	filePath: string,
 	apiClient: ApiClient,
-	apiBaseUrl: string,
 	options: UploadImageCommandOptions,
 ): Promise<void> {
 	logger.info(`画像を処理中: ${filePath}`);
@@ -36,6 +35,7 @@ export async function uploadImageCommand(
 
 	logger.success("画像のアップロードに成功しました");
 
-	// URL のみを標準出力（スクリプトから利用可能にするため）
-	console.log(`${apiBaseUrl}${path}`);
+	// 配信パスのみを標準出力（スクリプトから利用可能にするため）。
+	// 画像はサイトの CloudFront から配信され、API のベース URL とはオリジンが異なるためパスのまま出力する
+	console.log(path);
 }

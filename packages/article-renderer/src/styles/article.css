@@ -1,0 +1,26 @@
+/** biome-ignore-all lint/suspicious/noUnknownAtRules: Tailwind specific */
+/** biome-ignore-all lint/correctness/noUnknownProperty: DaisyUI specific */
+/*
+ * 記事表示のスタイル（テーマ・prose・コードブロックの配色）
+ *
+ * 利用側の Tailwind CSS（v4）で処理する前提のため、`@import "tailwindcss";` の後に読み込む
+ */
+@import "./style.css";
+@plugin "@tailwindcss/typography";
+@plugin "daisyui" {
+	themes: false;
+}
+@plugin "./catppuccin-latte.js";
+@plugin "./catppuccin-frappe.js";
+
+/* このパッケージのコンポーネントが使うクラスを生成する */
+@source "./";
+
+html,
+body {
+	@apply bg-base-100;
+
+	@media (prefers-color-scheme: dark) {
+		color-scheme: dark;
+	}
+}

@@ -93,6 +93,7 @@ export async function postCommand(
 			status,
 			tags,
 			thumbnailUrl,
+			createdAt: parsed.frontmatter.createdAt,
 		});
 
 		logger.success(`記事の投稿に成功しました`);
