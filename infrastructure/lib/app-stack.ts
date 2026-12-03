@@ -1,5 +1,8 @@
 import * as path from "node:path";
 import * as cdk from "aws-cdk-lib";
+import * as apigwv2 from "aws-cdk-lib/aws-apigatewayv2";
+import * as apigwv2Authorizers from "aws-cdk-lib/aws-apigatewayv2-authorizers";
+import * as apigwv2Integrations from "aws-cdk-lib/aws-apigatewayv2-integrations";
 import * as acm from "aws-cdk-lib/aws-certificatemanager";
 import * as cloudfront from "aws-cdk-lib/aws-cloudfront";
 import * as origins from "aws-cdk-lib/aws-cloudfront-origins";
@@ -16,6 +19,11 @@ const CMS_CONTENT_PREFIX = "contents";
 const WEB_ORIGIN_ID = "web";
 // cms-cli のログイン時に待ち受けるコールバック URL と揃える
 const CMS_CLI_CALLBACK_URL = "http://localhost:8976/callback";
+// packages/cms がサムネイルを置くキーの接頭辞（CloudFront の /thumbnails/* と揃える）
+const CMS_THUMBNAIL_PREFIX = "thumbnails";
+// cms-cli が要求する resource server のスコープ
+const ARTICLES_READ_SCOPE = "articles/read";
+const ARTICLES_WRITE_SCOPE = "articles/write";
 
 type Props = cdk.StackProps & {
   certificateArn: string;
@@ -23,6 +31,17 @@ type Props = cdk.StackProps & {
   githubToken: string;
   environmentName: string;
   buildHash: string;
+  // cms-api の独自ドメイン（両方を指定した場合のみ作成する）
+  apiDomainName?: string;
+  apiCertificateArn?: string;
+};
+
+type CmsApiFunctions = {
+  listArticles: lambda.Function;
+  readArticle: lambda.Function;
+  upsertArticle: lambda.Function;
+  deleteArticle: lambda.Function;
+  createThumbnailUploadUrl: lambda.Function;
 };
 
 export class AppStack extends cdk.Stack {
@@ -31,16 +50,20 @@ export class AppStack extends cdk.Stack {
   private readonly githubToken: string;
   private readonly environmentName: string;
   private readonly buildHash: string;
+  private readonly apiDomainName?: string;
+  private readonly apiCertificateArn?: string;
 
   private assetBucket: s3.Bucket;
   private webFunction: lambda.Function;
   private functionUrl: lambda.FunctionUrl;
   private userPool: cognito.UserPool;
+  private cmsCliClient: cognito.UserPoolClient;
   private cmsTable: dynamodb.TableV2;
   private cmsBucket: s3.Bucket;
   private thumbnailBucket: s3.Bucket;
   private cmsFunction: lambda.Function;
   private cmsFunctionUrl: lambda.FunctionUrl;
+  private cmsApiFunctions: CmsApiFunctions;
   private distribution: cloudfront.Distribution;
   private warmerFunction: lambda.Function;
 
@@ -55,6 +78,10 @@ export class AppStack extends cdk.Stack {
     this.githubToken = props.githubToken;
     this.environmentName = props.environmentName;
     this.buildHash = props.buildHash;
+    this.apiDomainName =
+      props.apiDomainName === "" ? undefined : props.apiDomainName;
+    this.apiCertificateArn =
+      props.apiCertificateArn === "" ? undefined : props.apiCertificateArn;
 
     this.assetBucket = this.createAssetBucket();
 
@@ -69,6 +96,8 @@ export class AppStack extends cdk.Stack {
     this.cmsFunction = this.createCmsFunction();
     this.cmsFunctionUrl = this.createCmsFunctionUrl();
     this.grantWebFunctionCmsAccess();
+    this.cmsApiFunctions = this.createCmsApiFunctions();
+    this.createCmsApi();
 
     this.distribution = this.createDistribution();
 
@@ -151,7 +180,7 @@ export class AppStack extends cdk.Stack {
     );
 
     // CLI はシークレットを安全に保持できないため、パブリッククライアントとして PKCE を使用する
-    const cliClient = userPool.addClient("CmsCliClient", {
+    this.cmsCliClient = userPool.addClient("CmsCliClient", {
       generateSecret: false,
       oAuth: {
         flows: {
@@ -170,7 +199,7 @@ export class AppStack extends cdk.Stack {
       value: domain.baseUrl(),
     });
     new cdk.CfnOutput(this, "CmsCliClientId", {
-      value: cliClient.userPoolClientId,
+      value: this.cmsCliClient.userPoolClientId,
     });
 
     return userPool;
@@ -285,6 +314,183 @@ export class AppStack extends cdk.Stack {
 
     this.cmsTable.grantReadData(this.webFunction);
     this.cmsBucket.grantRead(this.webFunction);
+  }
+
+  private createCmsApiFunction(id: string, operation: string) {
+    return new lambda.Function(this, id, {
+      runtime: lambda.Runtime.NODEJS_24_X,
+      handler: "index.handler",
+      code: lambda.Code.fromAsset(`../functions/cms-api/dist/${operation}`),
+      // apps/web の cms.server.ts と同じ環境変数で、cms Lambda と同じテーブル・バケットを指定する
+      environment: {
+        CMS_TABLE_NAME: this.cmsTable.tableName,
+        CMS_CONTENT_BUCKET: this.cmsBucket.bucketName,
+        CMS_CONTENT_PREFIX: `${CMS_CONTENT_PREFIX}/`,
+        CMS_THUMBNAIL_BUCKET: this.thumbnailBucket.bucketName,
+      },
+      timeout: cdk.Duration.seconds(30),
+      memorySize: 256,
+      architecture: lambda.Architecture.ARM_64,
+    });
+  }
+
+  private createCmsApiFunctions(): CmsApiFunctions {
+    const contentObjects = `${CMS_CONTENT_PREFIX}/*`;
+
+    const listArticles = this.createCmsApiFunction(
+      "CmsApiListArticlesFunction",
+      "list-articles",
+    );
+    this.cmsTable.grantReadData(listArticles);
+
+    const readArticle = this.createCmsApiFunction(
+      "CmsApiReadArticleFunction",
+      "read-article",
+    );
+    this.cmsTable.grantReadData(readArticle);
+    // 本文の事前署名 URL（GET）は readArticle の権限で実行される
+    this.cmsBucket.grantRead(readArticle, contentObjects);
+
+    const upsertArticle = this.createCmsApiFunction(
+      "CmsApiUpsertArticleFunction",
+      "upsert-article",
+    );
+    this.cmsTable.grantReadWriteData(upsertArticle);
+    // 本文は If-None-Match で書き込む（s3:PutObject のみで実行できる）
+    this.cmsBucket.grantPut(upsertArticle, contentObjects);
+
+    const deleteArticle = this.createCmsApiFunction(
+      "CmsApiDeleteArticleFunction",
+      "delete-article",
+    );
+    this.cmsTable.grantReadWriteData(deleteArticle);
+    // 記事の本文を接頭辞で列挙して削除する
+    deleteArticle.addToRolePolicy(
+      new iam.PolicyStatement({
+        actions: ["s3:ListBucket"],
+        resources: [this.cmsBucket.bucketArn],
+      }),
+    );
+    this.cmsBucket.grantDelete(deleteArticle, contentObjects);
+
+    const createThumbnailUploadUrl = this.createCmsApiFunction(
+      "CmsApiCreateThumbnailUploadUrlFunction",
+      "create-thumbnail-upload-url",
+    );
+    // 署名付き URL でのアップロードは createThumbnailUploadUrl の権限で実行される
+    this.thumbnailBucket.grantPut(
+      createThumbnailUploadUrl,
+      `${CMS_THUMBNAIL_PREFIX}/*`,
+    );
+
+    return {
+      listArticles,
+      readArticle,
+      upsertArticle,
+      deleteArticle,
+      createThumbnailUploadUrl,
+    };
+  }
+
+  private createCmsApi() {
+    // cms-cli のアクセストークンのみを受け付ける（Cognito のアクセストークンは aud を持たないため client_id で検証される）
+    const authorizer = new apigwv2Authorizers.HttpUserPoolAuthorizer(
+      "CmsApiAuthorizer",
+      this.userPool,
+      {
+        userPoolClients: [this.cmsCliClient],
+      },
+    );
+
+    const domainName = this.createCmsApiDomainName();
+
+    const api = new apigwv2.HttpApi(this, "CmsApi", {
+      defaultDomainMapping: domainName ? { domainName } : undefined,
+    });
+
+    const routes: {
+      path: string;
+      method: apigwv2.HttpMethod;
+      function: lambda.Function;
+      scope: string;
+    }[] = [
+      {
+        path: "/articles",
+        method: apigwv2.HttpMethod.GET,
+        function: this.cmsApiFunctions.listArticles,
+        scope: ARTICLES_READ_SCOPE,
+      },
+      {
+        path: "/articles/{slug}",
+        method: apigwv2.HttpMethod.GET,
+        function: this.cmsApiFunctions.readArticle,
+        scope: ARTICLES_READ_SCOPE,
+      },
+      {
+        path: "/articles/{slug}",
+        method: apigwv2.HttpMethod.PUT,
+        function: this.cmsApiFunctions.upsertArticle,
+        scope: ARTICLES_WRITE_SCOPE,
+      },
+      {
+        path: "/articles/{slug}",
+        method: apigwv2.HttpMethod.DELETE,
+        function: this.cmsApiFunctions.deleteArticle,
+        scope: ARTICLES_WRITE_SCOPE,
+      },
+      {
+        path: "/thumbnails/upload-url",
+        method: apigwv2.HttpMethod.POST,
+        function: this.cmsApiFunctions.createThumbnailUploadUrl,
+        scope: ARTICLES_WRITE_SCOPE,
+      },
+    ];
+    for (const route of routes) {
+      api.addRoutes({
+        path: route.path,
+        methods: [route.method],
+        integration: new apigwv2Integrations.HttpLambdaIntegration(
+          `${route.function.node.id}Integration`,
+          route.function,
+        ),
+        authorizer,
+        authorizationScopes: [route.scope],
+      });
+    }
+
+    new cdk.CfnOutput(this, "CmsApiUrl", {
+      value: domainName ? `https://${domainName.name}` : api.apiEndpoint,
+    });
+
+    return api;
+  }
+
+  private createCmsApiDomainName() {
+    if (!this.apiDomainName && !this.apiCertificateArn) {
+      return undefined;
+    }
+    if (!this.apiDomainName || !this.apiCertificateArn) {
+      throw new Error(
+        "API_DOMAIN_NAME and API_CERTIFICATE_ARN must be set together",
+      );
+    }
+
+    // リージョナルのカスタムドメインのため、証明書は API と同じリージョンのものを指定する
+    const domainName = new apigwv2.DomainName(this, "CmsApiDomainName", {
+      domainName: this.apiDomainName,
+      certificate: acm.Certificate.fromCertificateArn(
+        this,
+        "CmsApiCertificate",
+        this.apiCertificateArn,
+      ),
+    });
+
+    // DNS で独自ドメインの CNAME（または ALIAS）の宛先に指定する
+    new cdk.CfnOutput(this, "CmsApiDomainNameTarget", {
+      value: domainName.regionalDomainName,
+    });
+
+    return domainName;
   }
 
   private createDistribution() {

@@ -28,6 +28,9 @@ pnpm --filter cms-oracle verify
 pnpm --filter cms build
 CMS_ORACLE_TARGET=ts pnpm --filter cms-oracle verify
 
+# cms-api（functions/cms-api）の Lambda ハンドラーに対して実行する（認証ありの操作のみハンドラー経由）
+CMS_ORACLE_TARGET=lambda pnpm --filter cms-oracle verify
+
 # 後片付け
 cd cms && podman compose down
 ```
@@ -43,6 +46,7 @@ cd cms && podman compose down
 | `src/target.ts`                        | 操作を抽象化した `Target` インターフェース |
 | `src/go-target.ts`                     | Go 実装のアダプタ（HTTP）                  |
 | `src/ts-target.ts`                     | TS 実装のアダプタ（操作層を直接呼ぶ）      |
+| `src/lambda-target.ts`                 | cms-api の Lambda ハンドラーのアダプタ     |
 | `src/ts-only.test.ts`                  | TS 実装で意図的に変更した振る舞いの検証    |
 | `src/scenarios.ts`                     | シナリオ                                   |
 | `src/runner.ts`                        | シナリオの実行と記録                       |
