@@ -2,6 +2,7 @@ import { type ComponentType, createElement, type ReactElement } from "react";
 import { Alert } from "../components/Alert.tsx";
 import { Collapse } from "../components/Collapse.tsx";
 import { LinkCard } from "../components/LinkCard.tsx";
+import { SpeakerDeck } from "../components/SpeakerDeck.tsx";
 
 /**
  * 記事本文に埋め込めるコンポーネント（island）の名前と実装の対応
@@ -15,6 +16,7 @@ export const articleComponents: ArticleComponents = {
 	Alert,
 	Collapse,
 	LinkCard,
+	SpeakerDeck,
 };
 
 /**
