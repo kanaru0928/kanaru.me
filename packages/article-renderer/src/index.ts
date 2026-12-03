@@ -16,6 +16,10 @@ export {
 export { Collapse, type CollapseProps } from "./components/Collapse.tsx";
 export { LinkCard, type LinkCardProps } from "./components/LinkCard.tsx";
 export {
+	SpeakerDeck,
+	type SpeakerDeckProps,
+} from "./components/SpeakerDeck.tsx";
+export {
 	type ArticleComponents,
 	articleComponents,
 } from "./islands/registry.ts";

@@ -134,13 +134,23 @@ describe("renderArticle", () => {
 		}
 	});
 
-	it("登録されていないコンポーネントは描画せずに名前を返す", async () => {
+	it("SpeakerDeck をサーバーで描画する", async () => {
 		const { html, unknownComponents } = await renderArticle(
 			'<SpeakerDeck id="abc" title="スライド" />\n',
 			{ fetchOgp: fakeFetchOgp() },
 		);
-		expect(unknownComponents).toEqual(["SpeakerDeck"]);
-		expect(html).toContain('data-ox-island="SpeakerDeck"');
+		expect(unknownComponents).toEqual([]);
+		expect(html).toContain('src="https://speakerdeck.com/player/abc"');
+		expect(html).toContain('title="スライド"');
+	});
+
+	it("登録されていないコンポーネントは描画せずに名前を返す", async () => {
+		const { html, unknownComponents } = await renderArticle(
+			'<UnknownWidget id="abc" />\n',
+			{ fetchOgp: fakeFetchOgp() },
+		);
+		expect(unknownComponents).toEqual(["UnknownWidget"]);
+		expect(html).toContain('data-ox-island="UnknownWidget"');
 		expect(html).not.toContain("data-ox-ssr");
 	});
 });
