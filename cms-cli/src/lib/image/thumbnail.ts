@@ -10,7 +10,7 @@ import puppeteer from "puppeteer";
 const WIDTH = 1200;
 const HEIGHT = 630;
 
-// ビルド後は rollup.config.mjs が dist/templates に配置する
+// ビルド後は rolldown.config.ts が dist/templates に配置する
 const eta = new Eta({
 	views: join(dirname(fileURLToPath(import.meta.url)), "templates"),
 });

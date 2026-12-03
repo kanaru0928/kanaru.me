@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { catppuccin } from "@ox-content/theme-color-catppuccin";
 import { defineConfig } from "rolldown";
 
@@ -17,10 +18,15 @@ function highlightCss(): string {
 	return `.ox-highlight {\n${declarations}\n}\n`;
 }
 
+const ARTICLE_CSS = "src/styles/article.css";
+
 export default defineConfig({
 	input: {
 		index: "src/index.ts",
 		server: "src/server.ts",
+		// article.css の @plugin で読み込む daisyUI のテーマ
+		"catppuccin-latte": "src/styles/catppuccin-latte.ts",
+		"catppuccin-frappe": "src/styles/catppuccin-frappe.ts",
 	},
 	// 依存パッケージは利用側で解決するため、バンドルに含めない（napi の .node も含む）
 	external: [/^[^./]/],
@@ -35,11 +41,19 @@ export default defineConfig({
 	plugins: [
 		{
 			name: "article-renderer-style",
+			buildStart() {
+				this.addWatchFile(ARTICLE_CSS);
+			},
 			generateBundle() {
 				this.emitFile({
 					type: "asset",
 					fileName: "style.css",
 					source: highlightCss(),
+				});
+				this.emitFile({
+					type: "asset",
+					fileName: "article.css",
+					source: readFileSync(ARTICLE_CSS, "utf-8"),
 				});
 			},
 		},

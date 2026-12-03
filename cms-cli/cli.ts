@@ -100,12 +100,33 @@ program
 	.option("--quality <number>", "WebP品質（0-100、デフォルト: 80）", "80")
 	.action(async (file, options) => {
 		try {
-			const envConfig = getEnvConfig();
 			const apiClient = createApiClientFromEnv();
 
-			await uploadImageCommand(file, apiClient, envConfig.apiBaseUrl, {
+			await uploadImageCommand(file, apiClient, {
 				maxSize: Number.parseInt(options.maxSize, 10),
 				quality: Number.parseInt(options.quality, 10),
+			});
+		} catch (error) {
+			if (error instanceof Error) {
+				logger.error(error.message);
+			}
+			process.exit(1);
+		}
+	});
+
+// previewコマンド
+program
+	.command("preview")
+	.description("記事をブラウザでプレビュー")
+	.option("--dir <directory>", "記事ファイルのディレクトリ", "articles")
+	.option("--port <number>", "ポート番号（デフォルト: 5173）")
+	.action(async (options) => {
+		try {
+			// Vite と記事の変換（napi）は preview でのみ読み込む
+			const { previewCommand } = await import("./src/commands/preview.js");
+			await previewCommand({
+				dir: options.dir,
+				port: options.port ? Number.parseInt(options.port, 10) : undefined,
 			});
 		} catch (error) {
 			if (error instanceof Error) {

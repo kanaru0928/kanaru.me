@@ -13,7 +13,8 @@
 			"types": "./dist/server.d.ts",
 			"import": "./dist/server.js"
 		},
-		"./style.css": "./dist/style.css"
+		"./style.css": "./dist/style.css",
+		"./article.css": "./dist/article.css"
 	},
 	"files": [
 		"dist"
@@ -28,9 +29,12 @@
 		"ci": "biome ci"
 	},
 	"dependencies": {
+		"@catppuccin/daisyui": "^2.1.1",
 		"@ox-content/islands": "^3.10.2",
 		"@ox-content/napi": "^3.10.2",
+		"@tailwindcss/typography": "^0.5.20",
 		"clsx": "^2.1.1",
+		"daisyui": "^5.8.3",
 		"date-fns": "^4.4.0",
 		"lucide-react": "^1.84.0",
 		"open-graph-scraper": "^6.13.0",
@@ -39,7 +43,8 @@
 	},
 	"peerDependencies": {
 		"react": "^19.3.1",
-		"react-dom": "^19.3.1"
+		"react-dom": "^19.3.1",
+		"tailwindcss": "^4.3.5"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "2.6.8",
