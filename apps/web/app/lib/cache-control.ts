@@ -1,12 +1,12 @@
 /**
  * 記事の詳細ページの Cache-Control
  *
- * CloudFront で 1 日（AWS マネージドの CachingOptimized の Default TTL と同じ）キャッシュし、
- * 期限切れ後も 1 日は古いレスポンスを返しながらバックグラウンドで更新する。
+ * CloudFront でのキャッシュは 60 秒に留めて記事の更新を早く反映し、
+ * 期限切れ後も 1 日は古いレスポンスを返しながらバックグラウンドで更新する（SSR の待ち時間を閲覧者に見せないため）。
  * ブラウザにはキャッシュさせない（max-age=0）。詳細は docs/caching.md を参照
  */
 export const ARTICLE_CACHE_CONTROL =
-  "public, max-age=0, s-maxage=86400, stale-while-revalidate=86400";
+  "public, max-age=0, s-maxage=60, stale-while-revalidate=86400";
 
 /**
  * 記事の一覧ページの Cache-Control
