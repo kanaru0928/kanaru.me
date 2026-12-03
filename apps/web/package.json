@@ -5,8 +5,7 @@
     "@ox-content/napi": "^3.10.2",
     "compression": "^1.8.2",
     "express": "^5.3.0",
-    "morgan": "^1.12.1",
-    "serverless-http": "^4.0.0"
+    "morgan": "^1.12.1"
   },
   "devDependencies": {
     "@aws-sdk/client-dynamodb": "^3.1164.0",
@@ -45,7 +44,6 @@
   "private": true,
   "files": [
     "build/server",
-    "index.mjs",
     "server.js"
   ],
   "scripts": {

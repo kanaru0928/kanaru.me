@@ -1,5 +1,5 @@
 /**
- * ターゲット（CMS_ORACLE_TARGET、既定は go）に対して全シナリオを実行し、ゴールデンと比較する
+ * ターゲット（CMS_ORACLE_TARGET、既定は ts）に対して全シナリオを実行し、Go 実装で記録したゴールデンと比較する
  */
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { toComparable } from "./compare.ts";

@@ -1,5 +1,5 @@
 /**
- * オラクルが検証する対象（Go 実装 / 後続の TS 実装）の操作を抽象化したアダプタ境界
+ * オラクルが検証する対象（TS 実装 / cms-api の Lambda ハンドラー）の操作を抽象化したアダプタ境界
  */
 import type { OracleEnvironment } from "./environment.ts";
 

@@ -14,12 +14,6 @@
 		},
 		{
 			"path": "cms-cli"
-		},
-		{
-			"path": "cms"
-		},
-		{
-			"path": "cms-schema"
 		}
 	],
 	"settings": {}
