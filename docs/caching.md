@@ -173,7 +173,7 @@ flowchart LR
 
 | 対象 | 実装 | 有効期間 |
 |---|---|---|
-| OGP 情報 | `web/app/features/articles/loaders/ogp.ts` の `OGP_CACHE`（URL をキーとする `Map`） | Lambda 実行環境の存続中。失敗結果は保存しない |
+| OGP 情報 | `apps/web/app/features/articles/loaders/ogp.ts` の `OGP_CACHE`（URL をキーとする `Map`） | Lambda 実行環境の存続中。失敗結果は保存しない |
 | Cognito の JWKS | `cms/internal/auth/cache.go` の `jwksCache` | Lambda 実行環境の存続中。初回取得後は再取得しない |
 
 Warmer 関数が 3 分ごとに Web Lambda と API Lambda を呼び出すため、Web Lambda の実行環境とメモリキャッシュは保持されやすい。
