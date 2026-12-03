@@ -213,6 +213,37 @@ importers:
         specifier: ^4.0.8
         version: 4.1.12(@types/node@22.20.7)(vite@8.4.0(@types/node@22.20.7)(jiti@2.6.1)(yaml@2.9.1))
 
+  functions/cms-api:
+    dependencies:
+      '@aws-sdk/client-dynamodb':
+        specifier: ^3.1164.0
+        version: 3.1182.0
+      '@aws-sdk/client-s3':
+        specifier: ^3.1164.0
+        version: 3.1182.0
+      cms:
+        specifier: workspace:*
+        version: link:../../packages/cms
+    devDependencies:
+      '@biomejs/biome':
+        specifier: 2.6.8
+        version: 2.6.8
+      '@types/aws-lambda':
+        specifier: ^8.10.157
+        version: 8.10.164
+      '@types/node':
+        specifier: ^22.9.0
+        version: 22.20.7
+      rolldown:
+        specifier: ^1.3.4
+        version: 1.3.4
+      typescript:
+        specifier: ^5.7.3
+        version: 5.9.3
+      vitest:
+        specifier: ^4.0.8
+        version: 4.1.12(@types/node@22.20.7)(vite@8.4.0(@types/node@22.20.7)(jiti@2.7.0)(yaml@2.9.1))
+
   functions/signer:
     dependencies:
       aws-lambda:
