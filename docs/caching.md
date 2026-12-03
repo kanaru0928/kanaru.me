@@ -71,14 +71,15 @@ flowchart LR
     CF -->|"/api/*"| P6["CmsApi<br/>30 秒 + SWR 60 秒<br/>(未認証の GET/HEAD のみ)"] --> CMS["CMS Lambda"]
     CF -->|"/articles/code/*"| P7["Long<br/>30 日"] --> Web["Web Lambda"]
     CF -->|"/articles/*"| P8["Article<br/>1 日 + SWR 1 日"] --> Web
-    CF -->|"/*.data"| P9["Short<br/>10 秒<br/>(記事は 1 日 + SWR 1 日)"] --> Web
-    CF -->|"その他"| P10["Short<br/>10 秒<br/>(/articles は 1 日 + SWR 1 日)"] --> Web
+    CF -->|"/*.data"| P9["Short<br/>10 秒<br/>(記事詳細は 1 日 + SWR 1 日<br/>記事一覧は 60 秒 + SWR 60 秒)"] --> Web
+    CF -->|"その他"| P10["Short<br/>10 秒<br/>(/articles は 60 秒 + SWR 60 秒)"] --> Web
 ```
 
 | パス | オリジン | Cache Policy | オリジンの `Cache-Control` | CloudFront での実効 TTL |
 |---|---|---|---|---|
 | `/assets/*` | S3（Web アセット） | `CachingOptimized` | なし | 1 日 |
-| `/articles.data`、`/articles/{slug}.data` | Web Lambda | `ShortCachePolicy` | `public, max-age=0, s-maxage=86400, stale-while-revalidate=86400` | 1 日 + SWR 1 日 |
+| `/articles/{slug}.data` | Web Lambda | `ShortCachePolicy` | `public, max-age=0, s-maxage=86400, stale-while-revalidate=86400` | 1 日 + SWR 1 日 |
+| `/articles.data` | Web Lambda | `ShortCachePolicy` | `public, max-age=0, s-maxage=60, stale-while-revalidate=60` | 60 秒 + SWR 60 秒 |
 | `/*.data`（上記以外） | Web Lambda | `ShortCachePolicy` | なし | 10 秒 |
 | `/api/*`（未認証の GET/HEAD） | CMS Lambda | `CmsApiCachePolicy` | `public, max-age=0, s-maxage=30, stale-while-revalidate=60` | 30 秒 + SWR 60 秒 |
 | `/api/*`（上記以外） | CMS Lambda | `CmsApiCachePolicy` | `private, no-store` | キャッシュしない |
@@ -89,7 +90,7 @@ flowchart LR
 | `/articles/*`（記事の詳細ページ） | Web Lambda | `ArticleCachePolicy` | `public, max-age=0, s-maxage=86400, stale-while-revalidate=86400` | 1 日 + SWR 1 日 |
 | `/articles/*`（存在しない記事などのエラー） | Web Lambda | `ArticleCachePolicy` | なし | キャッシュしない |
 | `/*.*` | S3（Web アセット） | `ShortCachePolicy` | なし | 10 秒 |
-| `/articles`（記事一覧） | Web Lambda | `ShortCachePolicy` | `public, max-age=0, s-maxage=86400, stale-while-revalidate=86400` | 1 日 + SWR 1 日 |
+| `/articles`（記事一覧） | Web Lambda | `ShortCachePolicy` | `public, max-age=0, s-maxage=60, stale-while-revalidate=60` | 60 秒 + SWR 60 秒 |
 | 上記以外（HTML） | Web Lambda | `ShortCachePolicy` | なし | 10 秒 |
 
 ### CMS API (`/api/*`)
@@ -115,11 +116,12 @@ flowchart TD
 
 Web の SSR は `cms` ライブラリ（`packages/cms`）で DynamoDB と S3 を直接読み、`article-renderer`（`packages/article-renderer`）で本文を HTML に変換する。CMS API と CloudFront は経由しない。
 
-記事の一覧（`apps/web/app/routes/articles_._index.tsx`）と詳細（`apps/web/app/routes/articles.$slug.tsx`）の loader は、`apps/web/app/lib/cache-control.ts` の `public, max-age=0, s-maxage=86400, stale-while-revalidate=86400` を返す。
+記事の詳細（`apps/web/app/routes/articles.$slug.tsx`）の loader は、`apps/web/app/lib/cache-control.ts` の `ARTICLE_CACHE_CONTROL`（`public, max-age=0, s-maxage=86400, stale-while-revalidate=86400`）を返す。
 
-- `s-maxage` は AWS マネージドの `CachingOptimized` の Default TTL（1 日）に揃える。`ShortCachePolicy` と `ArticleCachePolicy` の Max TTL はどちらも 1 日のため、そのまま 1 日キャッシュされる。
+- `s-maxage` は AWS マネージドの `CachingOptimized` の Default TTL（1 日）に揃える。`ArticleCachePolicy`（HTML）と `ShortCachePolicy`（`.data`）の Max TTL はどちらも 1 日のため、そのまま 1 日キャッシュされる。
 - `stale-while-revalidate=86400` により、期限切れ後 1 日以内のリクエストには古いレスポンスを返し、バックグラウンドでオリジンから取り直す。SSR（DynamoDB・S3 の読み込みと OGP の取得）の待ち時間を閲覧者に見せないため。
 - エラー（存在しない記事の 404、取得失敗の 500）は `Cache-Control` を返さず、`ArticleCachePolicy` / `ShortCachePolicy` の Default TTL が適用される。
+- 記事の一覧（`apps/web/app/routes/articles_._index.tsx`）は、記事の追加・更新を早く反映するため `ARTICLE_LIST_CACHE_CONTROL`（`public, max-age=0, s-maxage=60, stale-while-revalidate=60`）を返す。
 - 一覧の loader は記事の取得を待ってから返す。ストリーミングで返すと、取得の失敗が 200 のレスポンスに含まれたままキャッシュされるため。
 
 ```mermaid
@@ -147,7 +149,7 @@ sequenceDiagram
 
 #### 記事更新の反映までの時間
 
-Invalidation を行わないため、記事の更新・削除が一覧・詳細ページに反映されるまで最大で約 2 日（`s-maxage` 1 日 + `stale-while-revalidate` 1 日）かかる。期限切れ後の最初のリクエストには古いページを返し、その次のリクエストから新しいページになる。エッジロケーションとリージョナルエッジキャッシュの 2 段で TTL がさらに延びるかは確認していない。
+Invalidation を行わないため、記事の更新・削除が反映されるまで、詳細ページは最大で約 2 日（`s-maxage` 1 日 + `stale-while-revalidate` 1 日）、一覧ページは最大で約 2 分（`s-maxage` 60 秒 + `stale-while-revalidate` 60 秒）かかる。期限切れ後の最初のリクエストには古いページを返し、その次のリクエストから新しいページになる。エッジロケーションとリージョナルエッジキャッシュの 2 段で TTL がさらに延びるかは確認していない。
 
 ### ハッシュ付き Markdown (`/articles/*.md?h={hash}`)
 
@@ -210,7 +212,7 @@ flowchart LR
         D1["HTML<br/>s-maxage=30<br/>SWR 60 秒"]
     end
     subgraph Current["現在"]
-        C1["記事ページの HTML<br/>1 日 + SWR 1 日"]
+        C1["記事ページの HTML<br/>詳細 1 日 + SWR 1 日<br/>一覧 60 秒 + SWR 60 秒"]
         C2["その他の HTML<br/>10 秒"]
     end
     D1 -.->|"記事ページのみ<br/>Cache-Control を返す"| C1
@@ -219,5 +221,5 @@ flowchart LR
 
 設計では HTML も `public, max-age=0, s-maxage=30, stale-while-revalidate=60` とするが、現在は次の動作となる。
 
-- 記事の一覧・詳細ページ（と各 `.data`）は、Web の SSR が DynamoDB と S3 を直接読むようになったため、ページ自体を `s-maxage=86400, stale-while-revalidate=86400` でキャッシュする（3 章の「記事ページ」）。
+- 記事の一覧・詳細ページ（と各 `.data`）は、Web の SSR が DynamoDB と S3 を直接読むようになったため、ページ自体を詳細は `s-maxage=86400, stale-while-revalidate=86400`、一覧は `s-maxage=60, stale-while-revalidate=60` でキャッシュする（3 章の「記事ページ」）。
 - その他の HTML は `Cache-Control` を返さず、`ShortCachePolicy` の Default TTL 10 秒でキャッシュされる。

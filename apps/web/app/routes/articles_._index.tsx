@@ -1,7 +1,7 @@
 import { ArticleCard } from "article-renderer";
 import { Suspense } from "react";
 import { Await, data, NavLink } from "react-router";
-import { ARTICLE_CACHE_CONTROL } from "~/lib/cache-control";
+import { ARTICLE_LIST_CACHE_CONTROL } from "~/lib/cache-control";
 import { cms } from "~/lib/cms.server";
 import type { Route } from "./+types/articles_._index";
 
@@ -13,7 +13,7 @@ export async function loader() {
 
   return data(
     { articles },
-    { headers: { "Cache-Control": ARTICLE_CACHE_CONTROL } },
+    { headers: { "Cache-Control": ARTICLE_LIST_CACHE_CONTROL } },
   );
 }
 
