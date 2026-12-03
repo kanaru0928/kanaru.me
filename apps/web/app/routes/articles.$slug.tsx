@@ -1,6 +1,8 @@
 import { ArticleBody, ArticleMeta } from "article-renderer";
 import { renderArticle } from "article-renderer/server";
 import { CmsNotFoundError, CmsValidationError } from "cms";
+import { data } from "react-router";
+import { ARTICLE_CACHE_CONTROL } from "~/lib/cache-control";
 import { cms } from "~/lib/cms.server";
 import type { Route } from "./+types/articles.$slug";
 
@@ -21,7 +23,14 @@ export async function loader({ params }: Route.LoaderArgs) {
 
   const { html } = await renderArticle(article.content);
 
-  return { article, html };
+  return data(
+    { article, html },
+    { headers: { "Cache-Control": ARTICLE_CACHE_CONTROL } },
+  );
+}
+
+export function headers({ loaderHeaders, errorHeaders }: Route.HeadersArgs) {
+  return errorHeaders ?? loaderHeaders;
 }
 
 export default function ArticlesSlugRoute({

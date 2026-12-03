@@ -344,7 +344,8 @@ export class AppStack extends cdk.Stack {
       {
         comment: "Cache policy with short TTL",
         defaultTtl: cdk.Duration.seconds(10),
-        maxTtl: cdk.Duration.hours(1),
+        // 記事一覧（/articles）と記事の .data が Cache-Control で指定する 1 日のキャッシュを有効にする
+        maxTtl: cdk.Duration.days(1),
         minTtl: cdk.Duration.seconds(1),
         cookieBehavior: cloudfront.CacheCookieBehavior.none(),
         headerBehavior: cloudfront.CacheHeaderBehavior.none(),
