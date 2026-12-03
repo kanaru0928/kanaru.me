@@ -24,6 +24,10 @@ pnpm --filter cms-oracle record
 # ターゲット（既定は go）に対して実行し、golden/ と比較する
 pnpm --filter cms-oracle verify
 
+# TS 実装（packages/cms）に対して実行する（TS 専用のシナリオも実行する）
+pnpm --filter cms build
+CMS_ORACLE_TARGET=ts pnpm --filter cms-oracle verify
+
 # 後片付け
 cd cms && podman compose down
 ```
@@ -38,6 +42,8 @@ cd cms && podman compose down
 | -------------------------------------- | ------------------------------------------ |
 | `src/target.ts`                        | 操作を抽象化した `Target` インターフェース |
 | `src/go-target.ts`                     | Go 実装のアダプタ（HTTP）                  |
+| `src/ts-target.ts`                     | TS 実装のアダプタ（操作層を直接呼ぶ）      |
+| `src/ts-only.test.ts`                  | TS 実装で意図的に変更した振る舞いの検証    |
 | `src/scenarios.ts`                     | シナリオ                                   |
 | `src/runner.ts`                        | シナリオの実行と記録                       |
 | `src/normalize.ts`                     | 日時・事前署名 URL などの正規化            |
@@ -52,8 +58,9 @@ cd cms && podman compose down
 - 1000 文字を超える文字列は長さとハッシュに置き換える。状態が直前から変わらない場合は `"unchanged"` と記録する。
 - 400（Go では OpenAPI バリデーターが返す）の body は形のみ比較する。
 - Cache-Control は認証ありの操作のみ比較する。
+- 後から付けたタグで絞り込んだ一覧の `createdAt` は比較しない（Go はタグを付けた日時、TS 実装は記事の作成日時を返す。`src/compare.ts`）。
 
-## TS 実装を追加する場合
+## ターゲットを追加する場合
 
 `Target` を実装して `src/targets.ts` に登録する。テーブル・バケット・プレフィックスは `src/environment.ts` の値を使う。
-詳細取得で本文の代わりに事前署名 URL を返す実装では、アダプタが URL から本文を取得して `content` に埋める。
+詳細取得で本文の代わりに事前署名 URL を返す実装では、アダプタが URL から本文を取得して `content` に埋める（`src/ts-target.ts`）。
