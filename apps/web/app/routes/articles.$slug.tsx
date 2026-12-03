@@ -45,7 +45,8 @@ export default function ArticlesSlugRoute({
         pv={article.pv}
         tags={article.tags}
       />
-      <ArticleBody html={html} />
+      {/* 本文は div で包まれるため、prose の「最後の子要素の下マージンを 0 にする」指定を本文の最後の要素にも適用する */}
+      <ArticleBody html={html} className="*:last:mb-0" />
     </>
   );
 }
