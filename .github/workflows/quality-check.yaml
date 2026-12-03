@@ -6,6 +6,8 @@ on:
       - main
     paths:
       - "apps/web/**"
+      - "packages/cms/**"
+      - "packages/article-renderer/**"
       - "infrastructure/**"
       - "cms-cli/**"
       - ".github/workflows/**"
@@ -14,6 +16,8 @@ on:
       - main
     paths:
       - "apps/web/**"
+      - "packages/cms/**"
+      - "packages/article-renderer/**"
       - "infrastructure/**"
       - "cms-cli/**"
       - ".github/workflows/**"
@@ -42,5 +46,7 @@ jobs:
         run: cd infrastructure && pnpm exec biome ci .
       - name: Lint and format (cms-cli)
         run: cd cms-cli && pnpm run ci
+      - name: Build packages
+        run: pnpm --filter cms --filter article-renderer run build
       - name: Build
         run: cd apps/web && pnpm run build

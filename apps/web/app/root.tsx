@@ -1,4 +1,3 @@
-import { MDXProvider } from "@mdx-js/react";
 import {
   isRouteErrorResponse,
   Links,
@@ -11,7 +10,6 @@ import {
 } from "react-router";
 import type { Route } from "./+types/root";
 import "./app.css";
-import { mdxComponents } from "./features/mdx/mdx-components";
 import { NavbarProvider } from "./features/navbar/components/NavbarProvider";
 import { useTypekit } from "./hooks/useTypekit";
 import "devicon/devicon.min.css";
@@ -72,10 +70,8 @@ export default function App() {
 
   return (
     <NavbarProvider defaultOpen={drawerDefaultOpen}>
-      <MDXProvider components={mdxComponents}>
-        {Boolean(navigation.location) && <GlobalNavigating />}
-        <Outlet />
-      </MDXProvider>
+      {Boolean(navigation.location) && <GlobalNavigating />}
+      <Outlet />
     </NavbarProvider>
   );
 }

@@ -11,6 +11,10 @@ React Router v7 (旧Remix) をベースとした個人ポートフォリオサ�
 - `apps/web/` - フロントエンドアプリケーション (React Router v7)
 - `infrastructure/` - インフラストラクチャ (AWS CDK)
 - `functions/` - サーバーレス関数
+- `packages/cms/` - 記事の CMS（DynamoDB / S3）ライブラリ。web は記事の取得に使用
+- `packages/article-renderer/` - 記事本文の変換（サーバー）と表示コンポーネント。web は記事の表示に使用
+
+web は `cms` と `article-renderer` の `dist` を参照するため、web のビルド前に `pnpm --filter cms --filter article-renderer run build` を実行する。
 
 ## 開発コマンド
 
