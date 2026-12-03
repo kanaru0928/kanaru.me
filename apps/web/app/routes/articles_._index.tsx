@@ -1,15 +1,12 @@
+import { ArticleCard } from "article-renderer";
 import { Suspense } from "react";
-import { Await } from "react-router";
-import { ArticleCard } from "~/features/articles/components/ArticleCard";
-import { apiClient } from "~/lib/apiClient";
+import { Await, NavLink } from "react-router";
+import { cms } from "~/lib/cms.server";
 import type { Route } from "./+types/articles_._index";
 
 export async function loader() {
-  const articles = apiClient.GET("/api/articles").then(({ data, error }) => {
-    if (error || !data) {
-      throw new Response("Failed to load articles", { status: 500 });
-    }
-    return data;
+  const articles = cms.listArticles().catch(() => {
+    throw new Response("Failed to load articles", { status: 500 });
   });
 
   return { articles };
@@ -39,6 +36,7 @@ export default function Articles({ loaderData }: Route.ComponentProps) {
                 createdAt={article.createdAt}
                 updatedAt={article.updatedAt}
                 linkTo={`/articles/${article.slug}`}
+                LinkComponent={NavLink}
               />
             ))
           }

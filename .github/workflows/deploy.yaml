@@ -47,6 +47,9 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: pnpm semantic-release
 
+      - name: Build packages
+        run: pnpm --filter cms --filter article-renderer run build
+
       - name: Build web app
         run: cd apps/web && pnpm build
         env:

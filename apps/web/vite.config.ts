@@ -1,11 +1,6 @@
-import mdx from "@mdx-js/rollup";
 import { reactRouter } from "@react-router/dev/vite";
-import rehypeShiki from "@shikijs/rehype";
 import tailwindcss from "@tailwindcss/vite";
-import remarkFrontmatter from "remark-frontmatter";
-import remarkGfm from "remark-gfm";
 import { defineConfig } from "vite";
-import { remarkLinkCard } from "./app/features/mdx/plugins/remark-link-card.ts";
 
 export default defineConfig(({ command }) => ({
   environments: {
@@ -21,17 +16,14 @@ export default defineConfig(({ command }) => ({
                 "compression",
                 "express",
                 "httpmorgan",
+                // napi のネイティブバイナリ（.node）はバンドルできないため、実行時に node_modules から読み込む
+                "@ox-content/napi",
               ]
             }
           : undefined,
     },
   },
   plugins: [
-    mdx({
-      remarkPlugins: [remarkFrontmatter, remarkGfm, remarkLinkCard],
-      rehypePlugins: [[rehypeShiki, { theme: "catppuccin-mocha" }]],
-      providerImportSource: "@mdx-js/react",
-    }),
     tailwindcss(),
     reactRouter(),
   ],
