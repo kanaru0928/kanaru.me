@@ -1,0 +1,56 @@
+{
+	"name": "article-renderer",
+	"version": "1.0.0",
+	"private": true,
+	"description": "記事本文（MD/MDX）の変換と表示コンポーネント",
+	"type": "module",
+	"exports": {
+		".": {
+			"types": "./dist/index.d.ts",
+			"import": "./dist/index.js"
+		},
+		"./server": {
+			"types": "./dist/server.d.ts",
+			"import": "./dist/server.js"
+		},
+		"./style.css": "./dist/style.css"
+	},
+	"files": [
+		"dist"
+	],
+	"scripts": {
+		"build": "rolldown -c && tsc -p tsconfig.build.json",
+		"typecheck": "tsc",
+		"test": "vitest run",
+		"check": "biome check",
+		"format": "biome format --write",
+		"lint": "biome lint --fix",
+		"ci": "biome ci"
+	},
+	"dependencies": {
+		"@ox-content/islands": "^3.10.2",
+		"@ox-content/napi": "^3.10.2",
+		"clsx": "^2.1.1",
+		"date-fns": "^4.4.0",
+		"lucide-react": "^1.84.0",
+		"open-graph-scraper": "^6.13.0",
+		"shiki": "^4.6.0",
+		"tailwind-merge": "^3.7.2"
+	},
+	"peerDependencies": {
+		"react": "^19.3.1",
+		"react-dom": "^19.3.1"
+	},
+	"devDependencies": {
+		"@biomejs/biome": "2.6.8",
+		"@ox-content/theme-color-catppuccin": "^3.10.2",
+		"@types/node": "^22.9.0",
+		"@types/react": "^19.3.3",
+		"@types/react-dom": "^19.3.0",
+		"react": "^19.3.1",
+		"react-dom": "^19.3.1",
+		"rolldown": "^1.3.4",
+		"typescript": "^5.7.3",
+		"vitest": "^4.0.8"
+	}
+}
