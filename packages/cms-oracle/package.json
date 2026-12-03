@@ -6,7 +6,6 @@
 	"type": "module",
 	"scripts": {
 		"typecheck": "tsc",
-		"record": "node src/record.ts",
 		"verify": "vitest run",
 		"check": "biome check",
 		"format": "biome format --write",

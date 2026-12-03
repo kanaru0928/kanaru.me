@@ -106,7 +106,7 @@ async function setupGarage(env: OracleEnvironment): Promise<void> {
 	}
 }
 
-/** cms/internal/metadata/dynamodb_test.go の createTable と同じ定義 */
+/** Go 実装（cms/internal/metadata/dynamodb_test.go）の createTable と同じ定義 */
 async function createTable(infra: Infra): Promise<void> {
 	await infra.dynamodb.send(
 		new CreateTableCommand({
