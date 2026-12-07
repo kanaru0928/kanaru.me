@@ -12,7 +12,6 @@ export interface TargetResponse {
 }
 
 export interface ListArticlesInput {
-	/** true の場合は認証済みとして扱う */
 	authenticated: boolean;
 	/** クエリ文字列そのまま（バリデーションを検証するため、型変換前の値を渡す） */
 	query: Record<string, string>;

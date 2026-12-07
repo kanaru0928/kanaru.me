@@ -1,7 +1,3 @@
-/**
- * シナリオとステップの定義
- */
-
 export type Step =
 	| {
 			kind: "list";
