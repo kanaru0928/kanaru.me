@@ -8,6 +8,7 @@ on:
       - "apps/web/**"
       - "packages/cms/**"
       - "packages/article-renderer/**"
+      - "functions/cms-api/**"
       - "infrastructure/**"
       - "cms-cli/**"
       - ".github/workflows/**"
@@ -18,6 +19,7 @@ on:
       - "apps/web/**"
       - "packages/cms/**"
       - "packages/article-renderer/**"
+      - "functions/cms-api/**"
       - "infrastructure/**"
       - "cms-cli/**"
       - ".github/workflows/**"
@@ -46,7 +48,11 @@ jobs:
         run: cd infrastructure && pnpm exec biome ci .
       - name: Lint and format (cms-cli)
         run: cd cms-cli && pnpm run ci
+      - name: Lint and format (cms-api)
+        run: pnpm --filter cms-api run ci
       - name: Build packages
         run: pnpm --filter cms --filter article-renderer run build
+      - name: Type check (cms-api)
+        run: pnpm --filter cms-api run typecheck
       - name: Build
         run: cd apps/web && pnpm run build

@@ -21,7 +21,9 @@ function toTargetResponse(response: {
 }
 
 /** 詳細取得の contentUrl から本文を取得して content に埋め、contentUrl を取り除く */
-async function embedContent(response: TargetResponse): Promise<TargetResponse> {
+export async function embedContent(
+	response: TargetResponse,
+): Promise<TargetResponse> {
 	if (response.status !== 200) {
 		return response;
 	}
