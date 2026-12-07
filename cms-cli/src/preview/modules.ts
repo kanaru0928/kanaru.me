@@ -29,7 +29,6 @@ export interface PreviewArticle extends PreviewArticleMeta {
 
 /** 記事一覧モジュールが export する `articles` の要素 */
 export interface PreviewArticleEntry extends PreviewArticleMeta {
-	/** 記事モジュールを読み込む */
 	load: () => Promise<{ article: PreviewArticle }>;
 }
 
@@ -45,7 +44,6 @@ if (import.meta.hot) {
 `;
 }
 
-/** 記事ファイルを変換したモジュール */
 export function generateArticleModule(article: PreviewArticle): string {
 	return `export const article = ${JSON.stringify(article)};
 ${acceptHot("article", ARTICLE_UPDATE_EVENT)}`;
@@ -85,7 +83,6 @@ mount(document.getElementById("root"), articles);
 `;
 }
 
-/** 本文 HTML に含まれる island の名前 */
 export function findIslands(html: string): string[] {
 	const names = new Set<string>();
 	for (const match of html.matchAll(/data-ox-island="([^"]+)"/g)) {
