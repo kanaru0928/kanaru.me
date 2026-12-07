@@ -23,9 +23,6 @@ export type ArticleCardProps =
 	| (ArticleCardPropsBase & { skeleton?: false })
 	| (Partial<ArticleCardPropsBase> & { skeleton: true });
 
-/**
- * 記事一覧のカード
- */
 export function ArticleCard({
 	skeleton,
 	title,
