@@ -1,0 +1,9 @@
+/** biome-ignore-all lint/suspicious/noUnknownAtRules: Tailwind specific */
+/*
+ * プレビューの CSS。ビルド時に dist/preview/styles に article-renderer の article.css などと並べて配置する。
+ * 利用側のファイルからクラスを拾わないよう、自動検出を無効にしてプレビューのクライアントだけを対象にする
+ */
+@import "tailwindcss" source(none);
+@import "./article.css";
+
+@source "../client";

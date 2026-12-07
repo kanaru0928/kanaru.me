@@ -1,5 +1,5 @@
 {
-	"name": "cms-oracle",
+	"name": "@kanaru0928/cms-oracle",
 	"version": "1.0.0",
 	"private": true,
 	"description": "cms の振る舞いを記録したテストオラクル",
@@ -17,8 +17,8 @@
 		"@aws-sdk/client-dynamodb": "^3.1164.0",
 		"@aws-sdk/client-s3": "^3.1164.0",
 		"@biomejs/biome": "2.6.8",
+		"@kanaru0928/cms": "workspace:*",
 		"@types/node": "^22.9.0",
-		"cms": "workspace:*",
 		"typescript": "^5.7.3",
 		"vitest": "^4.0.8"
 	}

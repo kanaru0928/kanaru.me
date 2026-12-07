@@ -14,6 +14,8 @@ export interface FrontmatterData {
 	eyecatchImage?: string;
 	/** サムネイルのアイキャッチ絵文字（eyecatchImage があればそちらを優先） */
 	eyecatchEmoji?: string;
+	/** 作成日時（RFC3339）。YAML の日付として書いた場合も文字列に変換する */
+	createdAt?: string;
 }
 
 export interface ParsedMarkdown {
@@ -38,6 +40,10 @@ export function parseMarkdown(fileContent: string): ParsedMarkdown {
 			thumbnailUrl: data.thumbnailUrl,
 			eyecatchImage: data.eyecatchImage,
 			eyecatchEmoji: data.eyecatchEmoji,
+			createdAt:
+				data.createdAt instanceof Date
+					? data.createdAt.toISOString()
+					: data.createdAt,
 		},
 		content,
 		originalContent: fileContent,

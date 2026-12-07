@@ -1,28 +1,10 @@
 /** biome-ignore-all lint/suspicious/noUnknownAtRules: Tailwind specific */
-/** biome-ignore-all lint/correctness/noUnknownProperty: DaisyUI specific */
 @import "tailwindcss";
-@import "article-renderer/style.css";
-@plugin "@tailwindcss/typography";
-@plugin "daisyui" {
-  themes: false;
-}
-@plugin "./catppuccinTheme.latte.ts";
-@plugin "./catppuccinTheme.frappe.ts";
-
-/* article-renderer のコンポーネントが使うクラスを生成する */
-@source "../node_modules/article-renderer/dist";
+/* 記事表示のテーマ・prose・コードブロックの配色（ページ全体の背景も含む） */
+@import "@kanaru0928/article-renderer/article.css";
 
 @theme {
   --font-sans:
     "avenir-next-lt-pro", "m-plus-2c", ui-sans-serif, system-ui, sans-serif,
     "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
-}
-
-html,
-body {
-  @apply bg-base-100;
-
-  @media (prefers-color-scheme: dark) {
-    color-scheme: dark;
-  }
 }

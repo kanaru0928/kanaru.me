@@ -1,102 +1,136 @@
 /**
- * HTTP APIクライアント
+ * HTTP APIクライアント（functions/cms-api の API Gateway HTTP API）
  */
-import createClient from "openapi-fetch";
-import type { components, paths } from "../../api/api.js";
+import type {
+	ArticleDetail,
+	ArticleMetadata,
+	ArticleStatus,
+	ArticleWithContentUrl,
+	ThumbnailUploadUrl,
+	UpsertArticleInput,
+} from "@kanaru0928/cms";
 import type { AuthManager } from "./auth.js";
 
 // API が許可する一覧取得件数の上限
 const MAX_LIST_LIMIT = 100;
+// 一覧は status を省略すると公開記事のみ返すため、両方を明示して取得する
+const LIST_STATUSES: ArticleStatus[] = ["published", "unpublished"];
 
 export interface ApiClientOptions {
 	baseUrl: string;
 	authManager: AuthManager;
 }
 
+/** PUT /articles/{slug} の本文 */
+export type UpsertArticleBody = Omit<UpsertArticleInput, "slug">;
+
+interface RequestOptions {
+	query?: Record<string, string>;
+	body?: unknown;
+}
+
 /**
  * APIクライアントを作成
  */
 export function createApiClient(options: ApiClientOptions) {
-	const client = createClient<paths>({
-		baseUrl: options.baseUrl,
-	});
+	const baseUrl = options.baseUrl.replace(/\/+$/, "");
 
-	async function authHeaders() {
+	// 認証ヘッダーを自動付与してリクエストし、失敗時は errorMessage にレスポンスを付けて投げる
+	async function request<T>(
+		method: string,
+		path: string,
+		errorMessage: string,
+		{ query, body }: RequestOptions = {},
+	): Promise<T> {
+		const url = new URL(`${baseUrl}${path}`);
+		if (query) {
+			url.search = new URLSearchParams(query).toString();
+		}
+
 		const token = await options.authManager.getToken();
-		return { "KCMS-Authorization": `Bearer ${token}` };
+		const headers: Record<string, string> = {
+			Authorization: `Bearer ${token}`,
+		};
+		if (body !== undefined) {
+			headers["Content-Type"] = "application/json";
+		}
+
+		const response = await fetch(url, {
+			method,
+			headers,
+			body: body === undefined ? undefined : JSON.stringify(body),
+		});
+
+		if (!response.ok) {
+			throw new Error(
+				`${errorMessage} (${response.status}): ${await response.text()}`,
+			);
+		}
+
+		return (await response.json()) as T;
 	}
 
-	// 認証ヘッダーを自動付与するラッパー
+	function articlePath(slug: string) {
+		return `/articles/${encodeURIComponent(slug)}`;
+	}
+
 	return {
-		async getArticles() {
-			const response = await client.GET("/api/articles", {
-				params: {
-					query: { limit: MAX_LIST_LIMIT },
-				},
-				headers: await authHeaders(),
-			});
+		/** 公開・非公開の記事を、更新日時の新しい順に返す */
+		async getArticles(): Promise<ArticleMetadata[]> {
+			const lists = await Promise.all(
+				LIST_STATUSES.map((status) =>
+					request<ArticleMetadata[]>(
+						"GET",
+						"/articles",
+						"記事一覧取得に失敗しました",
+						{ query: { status, limit: String(MAX_LIST_LIMIT) } },
+					),
+				),
+			);
 
-			if (response.error) {
-				throw new Error(
-					`記事一覧取得に失敗しました: ${JSON.stringify(response.error)}`,
-				);
-			}
-
-			return response.data;
+			return lists
+				.flat()
+				.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
 		},
 
-		async getArticle(slug: string) {
-			// 非公開記事も取得するため認証する
-			const response = await client.GET("/api/articles/{slug}", {
-				params: {
-					path: { slug },
-				},
-				headers: await authHeaders(),
-			});
+		/** 記事のメタデータと本文を返す。本文はレスポンスの contentUrl（事前署名 URL）から取得する */
+		async getArticle(slug: string): Promise<ArticleDetail> {
+			const { contentUrl, ...metadata } = await request<ArticleWithContentUrl>(
+				"GET",
+				articlePath(slug),
+				"記事詳細取得に失敗しました",
+			);
 
-			if (response.error) {
+			// 事前署名 URL のため認証ヘッダーを付けない
+			const response = await fetch(contentUrl);
+			if (!response.ok) {
 				throw new Error(
-					`記事詳細取得に失敗しました: ${JSON.stringify(response.error)}`,
+					`記事本文の取得に失敗しました (${response.status}): ${await response.text()}`,
 				);
 			}
 
-			return response.data;
+			return { ...metadata, content: await response.text() };
 		},
 
 		async postArticle(
 			slug: string,
-			body: components["schemas"]["UpsertTextArticle"],
-		) {
-			const response = await client.PUT("/api/articles/{slug}", {
-				params: {
-					path: { slug },
-				},
-				headers: await authHeaders(),
-				body,
-			});
-
-			if (response.error) {
-				throw new Error(
-					`記事投稿に失敗しました: ${JSON.stringify(response.error)}`,
-				);
-			}
-
-			return response.data;
+			body: UpsertArticleBody,
+		): Promise<ArticleMetadata> {
+			return request<ArticleMetadata>(
+				"PUT",
+				articlePath(slug),
+				"記事投稿に失敗しました",
+				{ body },
+			);
 		},
 
-		async createThumbnailUploadUrl(md5: string) {
-			const response = await client.POST("/api/thumbnails/upload-url", {
-				headers: await authHeaders(),
-				body: { contentType: "image/webp", md5 },
-			});
-
-			if (response.error) {
-				throw new Error(
-					`アップロード URL の発行に失敗しました: ${JSON.stringify(response.error)}`,
-				);
-			}
-
-			return response.data;
+		async createThumbnailUploadUrl(md5: string): Promise<ThumbnailUploadUrl> {
+			return request<ThumbnailUploadUrl>(
+				"POST",
+				"/thumbnails/upload-url",
+				"アップロード URL の発行に失敗しました",
+				{ body: { contentType: "image/webp", md5 } },
+			);
 		},
 	};
 }

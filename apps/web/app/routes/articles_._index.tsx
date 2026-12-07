@@ -1,4 +1,4 @@
-import { ArticleCard } from "article-renderer";
+import { ArticleCard } from "@kanaru0928/article-renderer";
 import { Suspense } from "react";
 import { Await, data, NavLink } from "react-router";
 import { ARTICLE_LIST_CACHE_CONTROL } from "~/lib/cache-control";
