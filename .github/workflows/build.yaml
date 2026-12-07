@@ -6,12 +6,16 @@ on:
       - main
     paths:
       - "apps/web/**"
+      - "packages/cms/**"
+      - "packages/article-renderer/**"
       - ".github/workflows/**"
   pull_request:
     branches:
       - main
     paths:
       - "apps/web/**"
+      - "packages/cms/**"
+      - "packages/article-renderer/**"
       - ".github/workflows/**"
   workflow_dispatch:
 
@@ -36,6 +40,9 @@ jobs:
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+
+      - name: Build packages
+        run: pnpm --filter cms --filter article-renderer run build
 
       - name: Build web app
         run: cd apps/web && pnpm build

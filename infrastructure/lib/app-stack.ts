@@ -10,7 +10,6 @@ import * as targets from "aws-cdk-lib/aws-events-targets";
 import * as iam from "aws-cdk-lib/aws-iam";
 import * as lambda from "aws-cdk-lib/aws-lambda";
 import * as s3 from "aws-cdk-lib/aws-s3";
-import * as customResource from "aws-cdk-lib/custom-resources";
 
 const CMS_CONTENT_PREFIX = "contents";
 // CloudFront Functions から参照するため、markdown-router.js と値を揃える
@@ -69,13 +68,13 @@ export class AppStack extends cdk.Stack {
     this.thumbnailBucket = this.createThumbnailBucket();
     this.cmsFunction = this.createCmsFunction();
     this.cmsFunctionUrl = this.createCmsFunctionUrl();
+    this.grantWebFunctionCmsAccess();
 
     this.distribution = this.createDistribution();
 
     this.warmerFunction = this.createWarmerFunction();
     this.createWarmerEventBridge();
     this.grantOACAccess();
-    this.updateWebFunctionEnv();
   }
 
   private createAssetBucket() {
@@ -96,11 +95,6 @@ export class AppStack extends cdk.Stack {
       architecture: lambda.Architecture.ARM_64,
       environment: {
         GITHUB_TOKEN: this.githubToken,
-        ...(this.domainName
-          ? {
-              API_BASE_URL: `https://${this.domainName}`,
-            }
-          : {}),
       },
     });
 
@@ -273,6 +267,26 @@ export class AppStack extends cdk.Stack {
     });
   }
 
+  private grantWebFunctionCmsAccess() {
+    // Web は cms ライブラリで公開記事を直接読み取るため、cms Lambda と同じテーブル・バケットを指定する
+    this.webFunction.addEnvironment("CMS_TABLE_NAME", this.cmsTable.tableName);
+    this.webFunction.addEnvironment(
+      "CMS_CONTENT_BUCKET",
+      this.cmsBucket.bucketName,
+    );
+    this.webFunction.addEnvironment(
+      "CMS_CONTENT_PREFIX",
+      `${CMS_CONTENT_PREFIX}/`,
+    );
+    this.webFunction.addEnvironment(
+      "CMS_THUMBNAIL_BUCKET",
+      this.thumbnailBucket.bucketName,
+    );
+
+    this.cmsTable.grantReadData(this.webFunction);
+    this.cmsBucket.grantRead(this.webFunction);
+  }
+
   private createDistribution() {
     // Lambda Function URL用のOAC作成
     const lambdaOac = new cloudfront.FunctionUrlOriginAccessControl(
@@ -330,7 +344,9 @@ export class AppStack extends cdk.Stack {
       {
         comment: "Cache policy with short TTL",
         defaultTtl: cdk.Duration.seconds(10),
-        maxTtl: cdk.Duration.hours(1),
+        // CloudFront は stale-while-revalidate の期間を Max TTL までに切り詰めるため、
+        // 記事詳細の .data（/articles/{slug}.data）の s-maxage 60 秒 + stale-while-revalidate 1 日が収まるようにする
+        maxTtl: cdk.Duration.days(2),
         minTtl: cdk.Duration.seconds(1),
         cookieBehavior: cloudfront.CacheCookieBehavior.none(),
         headerBehavior: cloudfront.CacheHeaderBehavior.none(),
@@ -364,7 +380,9 @@ export class AppStack extends cdk.Stack {
       {
         comment: "Cache policy for articles",
         defaultTtl: cdk.Duration.seconds(0),
-        maxTtl: cdk.Duration.days(1),
+        // CloudFront は stale-while-revalidate の期間を Max TTL までに切り詰めるため、
+        // 記事詳細の s-maxage 60 秒 + stale-while-revalidate 1 日が収まるようにする
+        maxTtl: cdk.Duration.days(2),
         minTtl: cdk.Duration.seconds(0),
         cookieBehavior: cloudfront.CacheCookieBehavior.none(),
         headerBehavior: cloudfront.CacheHeaderBehavior.none(),
@@ -509,39 +527,5 @@ export class AppStack extends cdk.Stack {
       functionUrlAuthType: lambda.FunctionUrlAuthType.AWS_IAM,
       sourceArn: this.distribution.distributionArn,
     });
-  }
-
-  private updateWebFunctionEnv() {
-    const domainName =
-      this.domainName || this.distribution.distributionDomainName;
-
-    const webCutomResource = new customResource.AwsCustomResource(
-      this,
-      "UpdateWebFunctionEnvCR",
-      {
-        onUpdate: {
-          service: "Lambda",
-          action: "updateFunctionConfiguration",
-          parameters: {
-            FunctionName: this.webFunction.functionName,
-            Environment: {
-              Variables: {
-                GITHUB_TOKEN: this.githubToken,
-                API_BASE_URL: `https://${domainName}`,
-              },
-            },
-          },
-          physicalResourceId: customResource.PhysicalResourceId.of(
-            `${this.webFunction.functionName}-${this.buildHash}-env-update`,
-          ),
-        },
-        policy: customResource.AwsCustomResourcePolicy.fromSdkCalls({
-          resources: [this.webFunction.functionArn],
-        }),
-      },
-    );
-
-    webCutomResource.node.addDependency(this.webFunction);
-    webCutomResource.node.addDependency(this.distribution);
   }
 }

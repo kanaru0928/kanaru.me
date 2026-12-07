@@ -1,56 +1,42 @@
-"use client";
-
-import { runSync } from "@mdx-js/mdx";
-import { formatISO9075 } from "date-fns";
-import { use, useMemo } from "react";
-import * as runtime from "react/jsx-runtime";
-import {
-  compileArticle,
-  fetchOgpMap,
-} from "~/features/articles/loaders/article-loader";
-import { SuspenseLinkCard } from "~/features/mdx/components/SuspenseLinkCard";
-import { OgpMapContext } from "~/features/mdx/contexts/OgpMapContext";
-import { mdxComponents } from "~/features/mdx/mdx-components";
-import { apiClient } from "~/lib/apiClient";
+import { ArticleBody, ArticleMeta } from "article-renderer";
+import { renderArticle } from "article-renderer/server";
+import { CmsNotFoundError, CmsValidationError } from "cms";
+import { data } from "react-router";
+import { ARTICLE_CACHE_CONTROL } from "~/lib/cache-control";
+import { cms } from "~/lib/cms.server";
 import type { Route } from "./+types/articles.$slug";
-
-const customComponents = {
-  ...mdxComponents,
-  LinkCard: SuspenseLinkCard,
-};
 
 export async function loader({ params }: Route.LoaderArgs) {
   const { slug } = params;
 
-  const { data: article, error } = await apiClient.GET("/api/articles/{slug}", {
-    params: { path: { slug } },
-  });
+  const article = await cms
+    .getArticle({ slug, includeUnpublished: false })
+    .catch((error) => {
+      if (
+        error instanceof CmsNotFoundError ||
+        error instanceof CmsValidationError
+      ) {
+        throw new Response("Article not found", { status: 404 });
+      }
+      throw error;
+    });
 
-  if (error || !article) {
-    throw new Response("Article not found", { status: 404 });
-  }
+  const { html } = await renderArticle(article.content);
 
-  const ogpMapPromise = Promise.resolve(fetchOgpMap(article.content));
+  return data(
+    { article, html },
+    { headers: { "Cache-Control": ARTICLE_CACHE_CONTROL } },
+  );
+}
 
-  const code = await compileArticle(article.content);
-
-  return { article, code, ogpMapPromise };
+export function headers({ loaderHeaders, errorHeaders }: Route.HeadersArgs) {
+  return errorHeaders ?? loaderHeaders;
 }
 
 export default function ArticlesSlugRoute({
   loaderData,
 }: Route.ComponentProps) {
-  const { article, code, ogpMapPromise } = loaderData;
-
-  const ogpMap = use(ogpMapPromise);
-
-  const Content = useMemo(() => {
-    const mdxModule = runSync(code, {
-      ...runtime,
-      baseUrl: import.meta.url,
-    });
-    return mdxModule.default;
-  }, [code]);
+  const { article, html } = loaderData;
 
   return (
     <>
@@ -62,26 +48,14 @@ export default function ArticlesSlugRoute({
       />
       <meta property="og:type" content="article" />
       <meta property="og:description" content={"kanaru.me の投稿記事"} />
-      <div className="not-prose">
-        <p className="text-sm">作成日: {formatISO9075(article.createdAt)}</p>
-        {article.createdAt !== article.updatedAt && (
-          <p className="text-sm">更新日: {formatISO9075(article.updatedAt)}</p>
-        )}
-        <p className="text-sm">{article.pv} views</p>
-        <div className="mt-2 mb-8 flex flex-wrap gap-2">
-          {article.tags.map((tag) => (
-            <div
-              key={tag}
-              className="badge badge-sm lg:badge-md overflow-hidden text-ellipsis whitespace-nowrap"
-            >
-              {tag}
-            </div>
-          ))}
-        </div>
-      </div>
-      <OgpMapContext value={ogpMap}>
-        <Content components={customComponents} />
-      </OgpMapContext>
+      <ArticleMeta
+        createdAt={article.createdAt}
+        updatedAt={article.updatedAt}
+        pv={article.pv}
+        tags={article.tags}
+      />
+      {/* 本文は div で包まれるため、prose の「最後の子要素の下マージンを 0 にする」指定を本文の最後の要素にも適用する */}
+      <ArticleBody html={html} className="*:last:mb-0" />
     </>
   );
 }
