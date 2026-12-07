@@ -436,7 +436,6 @@ export class AppStack extends cdk.Stack {
       },
     );
 
-    // Lambda Web Function のエンドポイントをオリジンにする
     const webFunctionOrigin = new origins.HttpOrigin(
       this.webFunction.endpoint.domainName,
       {
