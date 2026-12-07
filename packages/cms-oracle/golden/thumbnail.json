@@ -1,0 +1,207 @@
+{
+	"id": "thumbnail",
+	"description": "サムネイルのアップロード URL の発行と、その URL への実際のアップロード、バリデーション",
+	"steps": [
+		{
+			"name": "アップロード URL を発行してアップロードする",
+			"operation": "thumbnailUploadUrl",
+			"authenticated": true,
+			"request": {
+				"body": {
+					"contentType": "image/webp",
+					"md5": "ce1d98c32d99be84d302404618f0ce5b"
+				}
+			},
+			"response": {
+				"status": 200,
+				"body": {
+					"uploadUrl": {
+						"bucket": "cms-oracle-thumbnail",
+						"key": "thumbnails/ce1d98c32d99be84d302404618f0ce5b.webp",
+						"algorithm": "AWS4-HMAC-SHA256",
+						"expires": "300",
+						"signedHeaders": "content-md5;content-type;host",
+						"credentialScope": "garage/s3/aws4_request",
+						"hasSignature": true
+					},
+					"url": "/thumbnails/ce1d98c32d99be84d302404618f0ce5b.webp"
+				},
+				"cacheControl": "private, no-store"
+			},
+			"uploads": [
+				{
+					"name": "Content-Type が異なると拒否される",
+					"status": 403
+				},
+				{
+					"name": "Content-MD5 がないと拒否される",
+					"status": 400
+				},
+				{
+					"name": "本文が Content-MD5 と一致しないと拒否される",
+					"status": 400
+				},
+				{
+					"name": "署名どおりのヘッダーと本文でアップロードできる",
+					"status": 200
+				}
+			],
+			"state": {
+				"dynamodb": [],
+				"s3": {
+					"content": [],
+					"thumbnail": [
+						{
+							"key": "thumbnails/ce1d98c32d99be84d302404618f0ce5b.webp",
+							"size": 32,
+							"sha256": "803c317a41921aab207235f7f386668e84dc3a19d2e53afd3f446112abf82850",
+							"contentType": "image/webp",
+							"cacheControl": null,
+							"metadata": {}
+						}
+					]
+				}
+			}
+		},
+		{
+			"name": "同じ md5 では同じキーの URL を発行する",
+			"operation": "thumbnailUploadUrl",
+			"authenticated": true,
+			"request": {
+				"body": {
+					"contentType": "image/webp",
+					"md5": "ce1d98c32d99be84d302404618f0ce5b"
+				}
+			},
+			"response": {
+				"status": 200,
+				"body": {
+					"uploadUrl": {
+						"bucket": "cms-oracle-thumbnail",
+						"key": "thumbnails/ce1d98c32d99be84d302404618f0ce5b.webp",
+						"algorithm": "AWS4-HMAC-SHA256",
+						"expires": "300",
+						"signedHeaders": "content-md5;content-type;host",
+						"credentialScope": "garage/s3/aws4_request",
+						"hasSignature": true
+					},
+					"url": "/thumbnails/ce1d98c32d99be84d302404618f0ce5b.webp"
+				},
+				"cacheControl": "private, no-store"
+			},
+			"state": "unchanged"
+		},
+		{
+			"name": "許可していない Content-Type は 400",
+			"operation": "thumbnailUploadUrl",
+			"authenticated": true,
+			"request": {
+				"body": {
+					"contentType": "image/png",
+					"md5": "ce1d98c32d99be84d302404618f0ce5b"
+				}
+			},
+			"response": {
+				"status": 400,
+				"body": {
+					"message": "request body has an error: doesn't match schema #/components/schemas/CreateThumbnailUploadUrl: Error at \"/contentType\": value is not one of the allowed values [\"image/webp\"]"
+				},
+				"cacheControl": "private, no-store"
+			},
+			"state": "unchanged"
+		},
+		{
+			"name": "md5 が大文字は 400",
+			"operation": "thumbnailUploadUrl",
+			"authenticated": true,
+			"request": {
+				"body": {
+					"contentType": "image/webp",
+					"md5": "CE1D98C32D99BE84D302404618F0CE5B"
+				}
+			},
+			"response": {
+				"status": 400,
+				"body": {
+					"message": "request body has an error: doesn't match schema #/components/schemas/CreateThumbnailUploadUrl: Error at \"/md5\": string doesn't match the regular expression \"^[0-9a-f]{32}$\""
+				},
+				"cacheControl": "private, no-store"
+			},
+			"state": "unchanged"
+		},
+		{
+			"name": "md5 が 31 文字は 400",
+			"operation": "thumbnailUploadUrl",
+			"authenticated": true,
+			"request": {
+				"body": {
+					"contentType": "image/webp",
+					"md5": "e1d98c32d99be84d302404618f0ce5b"
+				}
+			},
+			"response": {
+				"status": 400,
+				"body": {
+					"message": "request body has an error: doesn't match schema #/components/schemas/CreateThumbnailUploadUrl: Error at \"/md5\": string doesn't match the regular expression \"^[0-9a-f]{32}$\""
+				},
+				"cacheControl": "private, no-store"
+			},
+			"state": "unchanged"
+		},
+		{
+			"name": "md5 が 16 進数でないと 400",
+			"operation": "thumbnailUploadUrl",
+			"authenticated": true,
+			"request": {
+				"body": {
+					"contentType": "image/webp",
+					"md5": "gggggggggggggggggggggggggggggggg"
+				}
+			},
+			"response": {
+				"status": 400,
+				"body": {
+					"message": "request body has an error: doesn't match schema #/components/schemas/CreateThumbnailUploadUrl: Error at \"/md5\": string doesn't match the regular expression \"^[0-9a-f]{32}$\""
+				},
+				"cacheControl": "private, no-store"
+			},
+			"state": "unchanged"
+		},
+		{
+			"name": "md5 がないと 400",
+			"operation": "thumbnailUploadUrl",
+			"authenticated": true,
+			"request": {
+				"body": {
+					"contentType": "image/webp"
+				}
+			},
+			"response": {
+				"status": 400,
+				"body": {
+					"message": "request body has an error: doesn't match schema #/components/schemas/CreateThumbnailUploadUrl: Error at \"/md5\": property \"md5\" is missing"
+				},
+				"cacheControl": "private, no-store"
+			},
+			"state": "unchanged"
+		},
+		{
+			"name": "contentType がないと 400",
+			"operation": "thumbnailUploadUrl",
+			"authenticated": true,
+			"request": {
+				"body": {
+					"md5": "ce1d98c32d99be84d302404618f0ce5b"
+				}
+			},
+			"response": {
+				"status": 400,
+				"body": {
+					"message": "request body has an error: doesn't match schema #/components/schemas/CreateThumbnailUploadUrl: Error at \"/contentType\": property \"contentType\" is missing"
+				},
+				"cacheControl": "private, no-store"
+			},
+			"state": "unchanged"
+		}
+	]
+}
