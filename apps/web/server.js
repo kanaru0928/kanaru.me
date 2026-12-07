@@ -5,7 +5,23 @@ import morgan from "morgan";
 // Short-circuit the type-checking of the built output.
 const BUILD_PATH = "./build/server/index.js";
 const DEVELOPMENT = process.env.NODE_ENV === "development";
-const PORT = Number.parseInt(process.env.PORT || "8080", 10);
+// Lambda Web Functions では AWS_LAMBDA_HTTP_ENDPOINT（host:port）で待ち受ける。ローカルでは設定されないため PORT を使う
+const [HOST, PORT] = process.env.AWS_LAMBDA_HTTP_ENDPOINT
+  ? parseHttpEndpoint(process.env.AWS_LAMBDA_HTTP_ENDPOINT)
+  : [undefined, Number.parseInt(process.env.PORT || "8080", 10)];
+
+/**
+ * host:port 形式のアドレスを分解する（host が IPv6 の場合も末尾の : で分ける）
+ * @param {string} endpoint
+ * @returns {[string, number]}
+ */
+function parseHttpEndpoint(endpoint) {
+  const separator = endpoint.lastIndexOf(":");
+  return [
+    endpoint.slice(0, separator).replace(/^\[(.*)\]$/, "$1"),
+    Number.parseInt(endpoint.slice(separator + 1), 10),
+  ];
+}
 
 async function loadGitHubTokenFromSSM() {
   if (process.env.GITHUB_TOKEN) {
@@ -61,8 +77,6 @@ if (DEVELOPMENT) {
   app.use(await import(BUILD_PATH).then((mod) => mod.app));
 }
 
-app.listen(PORT, () => {
-  console.log(`Server is running on http://localhost:${PORT}`);
+app.listen(PORT, HOST, () => {
+  console.log(`Server is running on http://${HOST ?? "localhost"}:${PORT}`);
 });
-
-export default app;

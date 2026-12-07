@@ -1,58 +1,47 @@
 # cms-oracle
 
-Go 製 cms（`cms/`）の振る舞いを記録したテストオラクル（ゴールデンテスト）。
-シナリオをターゲットに対して実行し、各ステップの status / 正規化した body / Cache-Control と、ステップ後の DynamoDB・S3 の状態を `golden/` に記録・比較する。
+Go 製 cms（旧 submodule `cms/`、https://github.com/kanaru0928/cms ）の振る舞いを記録したテストオラクル（ゴールデンテスト）。
+シナリオをターゲットに対して実行し、各ステップの status / 正規化した body / Cache-Control と、ステップ後の DynamoDB・S3 の状態を、Go 実装で記録した `golden/` と比較する。
+
+Go 実装と submodule は削除したため、ゴールデンは記録し直せない（Go 実装のアダプタと record は削除した）。
 
 ## 前提
 
 - podman（`podman machine` が起動済み）
-- Go の環境変数（Go 1.27 ではビルドできないため指定が必須）
-
-```bash
-export PATH=/usr/local/go/bin:$PATH GOEXPERIMENT=jsonv2 GOTOOLCHAIN=go1.26.3
-```
 
 ## 実行方法
 
 ```bash
 # ローカルの DynamoDB（:8000）と S3 互換の garage（:3900）を起動する
-cd cms && podman compose up -d && cd ..
+cd packages/cms-oracle && podman compose up -d && cd ../..
 
-# Go 実装に対して実行し、golden/ を書き直す
-pnpm --filter @kanaru0928/cms-oracle record
-
-# ターゲット（既定は go）に対して実行し、golden/ と比較する
-pnpm --filter @kanaru0928/cms-oracle verify
-
-# TS 実装（packages/cms）に対して実行する（TS 専用のシナリオも実行する）
+# TS 実装（packages/cms、既定のターゲット）に対して実行し、golden/ と比較する（TS 専用のシナリオも実行する）
 pnpm --filter @kanaru0928/cms build
-CMS_ORACLE_TARGET=ts pnpm --filter @kanaru0928/cms-oracle verify
+pnpm --filter @kanaru0928/cms-oracle verify
 
 # cms-api（functions/cms-api）の Lambda ハンドラーに対して実行する（認証ありの操作のみハンドラー経由）
 CMS_ORACLE_TARGET=lambda pnpm --filter @kanaru0928/cms-oracle verify
 
 # 後片付け
-cd cms && podman compose down
+cd packages/cms-oracle && podman compose down
 ```
 
-- Go 実装（`cmd/api`）はビルドして 3000 番で起動し、終了時に停止する。
 - ターゲットは環境変数 `CMS_ORACLE_TARGET` で選ぶ（`src/targets.ts`）。
 - Biome は `pnpm --filter @kanaru0928/cms-oracle run ci` で実行する（`pnpm ci` は pnpm の組み込みコマンドになるため `run` を付ける）。
 
 ## 構成
 
-| ファイル                               | 内容                                       |
-| -------------------------------------- | ------------------------------------------ |
-| `src/target.ts`                        | 操作を抽象化した `Target` インターフェース |
-| `src/go-target.ts`                     | Go 実装のアダプタ（HTTP）                  |
-| `src/ts-target.ts`                     | TS 実装のアダプタ（操作層を直接呼ぶ）      |
-| `src/lambda-target.ts`                 | cms-api の Lambda ハンドラーのアダプタ     |
-| `src/ts-only.test.ts`                  | TS 実装で意図的に変更した振る舞いの検証    |
-| `src/scenarios.ts`                     | シナリオ                                   |
-| `src/runner.ts`                        | シナリオの実行と記録                       |
-| `src/normalize.ts`                     | 日時・事前署名 URL などの正規化            |
-| `src/compare.ts`                       | 比較ポリシー                               |
-| `src/record.ts` / `src/verify.test.ts` | record / verify                            |
+| ファイル               | 内容                                       |
+| ---------------------- | ------------------------------------------ |
+| `src/target.ts`        | 操作を抽象化した `Target` インターフェース |
+| `src/ts-target.ts`     | TS 実装のアダプタ（操作層を直接呼ぶ）      |
+| `src/lambda-target.ts` | cms-api の Lambda ハンドラーのアダプタ     |
+| `src/ts-only.test.ts`  | TS 実装で意図的に変更した振る舞いの検証    |
+| `src/scenarios.ts`     | シナリオ                                   |
+| `src/runner.ts`        | シナリオの実行と記録                       |
+| `src/normalize.ts`     | 日時・事前署名 URL などの正規化            |
+| `src/compare.ts`       | 比較ポリシー                               |
+| `src/verify.test.ts`   | verify                                     |
 
 ## 正規化と比較ポリシー
 
