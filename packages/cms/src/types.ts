@@ -9,11 +9,9 @@ export interface CmsConfig {
 	/** 本文とサムネイルの両方のバケットに使う */
 	s3: S3Client;
 	tableName: string;
-	/** 本文のバケット */
 	contentBucket: string;
 	/** 本文のキーの接頭辞（例: "contents/"）。記事ごとのキーの前にそのまま付ける */
 	contentPrefix: string;
-	/** サムネイルのバケット */
 	thumbnailBucket: string;
 }
 
@@ -76,7 +74,6 @@ export interface UpsertArticleInput {
 }
 
 export interface UpsertArticleOutput {
-	/** 新規作成の場合は true、既存の記事の更新の場合は false */
 	created: boolean;
 	article: ArticleMetadata;
 }
