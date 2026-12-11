@@ -94,7 +94,7 @@ importers:
     devDependencies:
       '@types/aws-lambda':
         specifier: ^8.10.158
-        version: 8.10.164
+        version: 8.10.165
 
   functions/warmer:
     dependencies:
@@ -104,7 +104,7 @@ importers:
     devDependencies:
       '@types/aws-lambda':
         specifier: ^8.10.157
-        version: 8.10.164
+        version: 8.10.165
       '@types/node':
         specifier: ^22.9.0
         version: 22.20.7
@@ -1787,8 +1787,8 @@ packages:
   '@tsconfig/node16@1.0.4':
     resolution: {integrity: sha512-vxhUy4J8lyeyinH7Azl1pdd43GJhZH/tP2weN8TntQblOY+A0XbT8DJk1/oCPuOOyg/Ja757rG0CgHcWC8OfMA==}
 
-  '@types/aws-lambda@8.10.164':
-    resolution: {integrity: sha512-XOnrazWcOd6yWPnR7DxqCBPPYciDjHq+NN8LPwwqBCJNXLyPJgKo47fZpJ113+oyAn9Zti0Cf6H4k6yPcE3WFg==}
+  '@types/aws-lambda@8.10.165':
+    resolution: {integrity: sha512-zV/gCSRMFsLEmU/IjbDSP62ASJYKQx2CGR1nuwUFJapA3kDYdB1xQ9JUkUDo+N0Mx9j69qTJK6i41ZpGvILvQQ==}
 
   '@types/babel__core@7.20.5':
     resolution: {integrity: sha512-qoQprZvz5wQFJwMDqeseRXWv3rqMvhgpbXFfVyWhbx9X47POIA6i/+dXefEmZKoAgOaTdaIgNSMqMIU61yRyzA==}
@@ -6994,7 +6994,7 @@ snapshots:
 
   '@tsconfig/node16@1.0.4': {}
 
-  '@types/aws-lambda@8.10.164': {}
+  '@types/aws-lambda@8.10.165': {}
 
   '@types/babel__core@7.20.5':
     dependencies:
