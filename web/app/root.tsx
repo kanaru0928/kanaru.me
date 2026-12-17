@@ -10,6 +10,7 @@ import {
   useNavigation,
 } from "react-router";
 import type { Route } from "./+types/root";
+import "katex/dist/katex.min.css";
 import "./app.css";
 import { mdxComponents } from "./features/mdx/mdx-components";
 import { NavbarProvider } from "./features/navbar/components/NavbarProvider";
