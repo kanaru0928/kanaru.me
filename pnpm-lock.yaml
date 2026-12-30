@@ -32,7 +32,7 @@ importers:
         version: 17.4.2
       eta:
         specifier: ^4.6.0
-        version: 4.6.1
+        version: 4.6.2
       gray-matter:
         specifier: ^4.0.3
         version: 4.0.3
@@ -2859,8 +2859,8 @@ packages:
   estree-walker@3.0.3:
     resolution: {integrity: sha512-7RUKfXgSMMkzt6ZuXmqapOurLGPPfgj6l9uRZ7lRGolvk0y2yocc35LdcxKC5PQZdn2DMqioAQ2NoWcrTKmm6g==}
 
-  eta@4.6.1:
-    resolution: {integrity: sha512-odwOCWIEfyStcDCfVBp54924ZnaqXxUUHR9HV8Mt+Kir9pA+EfJ6V8alZRZlLjthQ5jz+Ibm8kscnMYp9qXpMA==}
+  eta@4.6.2:
+    resolution: {integrity: sha512-w6Ey+gyCtnXT4F3W66PPinhg6eFCrI60k6jh0pXbpwfRfPG3TYRW0fLJr9tpPH+A25BkaT9HdGM5eMRRoHTHfg==}
     engines: {node: '>=20'}
 
   etag@1.8.1:
@@ -8084,7 +8084,7 @@ snapshots:
     dependencies:
       '@types/estree': 1.0.11
 
-  eta@4.6.1: {}
+  eta@4.6.2: {}
 
   etag@1.8.1: {}
 
